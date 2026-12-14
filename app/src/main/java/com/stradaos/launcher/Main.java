@@ -15278,6 +15278,20 @@ public class Main extends Activity {
                 prefs.getBoolean("boot_play", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("boot_play", i == 1).apply(); showSettings(settingsCat);
                 }});
+        // --- NEU: Zweite App beim Start ---
+        if (bootApp.length() > 0) {
+            String bootApp2 = prefs.getString("boot_app_2", "");
+            row(hm, "Segunda app al encender", "Se abre después de la primera app y luego vuelve al inicio",
+                bootApp2.length() > 0 ? labelOf(bootApp2) : I18n.t("Ninguna"), new Runnable() { public void run() {
+                    List<String[]> extra = new ArrayList<String[]>();
+                    extra.add(new String[]{"none", "Ninguna", null});
+                    pickApp("Segunda app al encender", extra, null, true, new TargetCb() { public void on(String t) {
+                        if (t.startsWith("app:")) prefs.edit().putString("boot_app_2", t.substring(4)).apply();
+                        else prefs.edit().remove("boot_app_2").apply();
+                        showSettings(settingsCat);
+                    }});
+                }});
+        }
         // 2.38 (#80, #48): bienvenida con el logo y saludo por voz; al activarla la voz viene encendida y se muestra una vez
         final boolean wOn = prefs.getBoolean("welcome_on", false);
         toggle(hm, "Bienvenida al encender", "Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla",
