@@ -870,20 +870,22 @@ public class LiveMapView extends View {
     }
 
     private int autoLevel(float kmh) {
-        int near, far;
-        if (speedZoom == 2) { near = far = 17; }                     // 2.49: «Nunca»: siempre cerca
-        else if (speedZoom == 0 && compact()) {
-            // 2.49 (Andrés, Picanto): en un recuadro de mapa pequeño o en 3D, alejar a 15 deja las calles ilegibles; aquí
-            // solo se aleja un nivel y desde 80 km/h (vuelve bajo 75)
-            near = kmh > 80 ? 16 : 17;
-            far = kmh > 75 ? 16 : 17;
-        } else {
-            near = kmh > 70 ? 15 : kmh > 35 ? 16 : 17;   // lo más cerca que puede estar a esta velocidad
-            far = kmh > 65 ? 15 : kmh > 30 ? 16 : 17;    // lo más lejos (con el margen); entre los dos, se queda
-        }
-        near += zoomBias; far += zoomBias;
-        return Math.max(far, Math.min(zoom, near));
+    int near, far;
+    if (speedZoom == 2) { 
+        near = far = 17; // "Nie": immer nah
+    } else if (speedZoom == 0 && compact()) {
+        // Kompakter Modus (kleines Kartenfenster oder 3D-Ansicht)
+        near = kmh > 100 ? 14 : kmh > 80 ? 16 : 17;
+        far  = kmh > 95  ? 14 : kmh > 75 ? 16 : 17;
+    } else {
+        // Standard-Modus ("Immer" oder großer Bildschirm in 2D)
+        near = kmh > 100 ? 13 : kmh > 70 ? 15 : kmh > 40 ? 16 : 17;
+        far  = kmh > 95  ? 13 : kmh > 65 ? 15 : kmh > 35 ? 16 : 17;
     }
+    near += zoomBias; 
+    far += zoomBias;
+    return Math.max(far, Math.min(zoom, near));
+}
 
     /** 2.49: «Alejar con la velocidad»: 0 = automático (menos en mapas pequeños o 3D), 1 = siempre (como antes), 2 = nunca. */
     static int speedZoom;
