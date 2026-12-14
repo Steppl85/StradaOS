@@ -15646,33 +15646,64 @@ public class Main extends Activity {
         }
     };
 
-    private void runBootApp(long delay) {
-        final String comp = prefs.getString("boot_app", "");
-        if (comp.length() == 0 || !prefs.getBoolean("setup_done", false)) return;
-        if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);   // 2.38: primero termina la bienvenida
+        private void runBootApp(long delay) {
+        final String comp1 = prefs.getString("boot_app", "");
+        final String comp2 = prefs.getString("boot_app_2", "");
+        if ((comp1.length() == 0 && comp2.length() == 0) || !prefs.getBoolean("setup_done", false)) return;
+        if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);
+
+        // Hilfsmethode zum Zurückkehren zum StradaOS-Startbildschirm
+        final Runnable returnHome = new Runnable() { public void run() {
+            if (isFinishing()) return;
+            String now = topPackage();
+            ComponentName cn1 = comp1.length() > 0 ? ComponentName.unflattenFromString(comp1) : null;
+            ComponentName cn2 = comp2.length() > 0 ? ComponentName.unflattenFromString(comp2) : null;
+            String pkg1 = cn1 != null ? cn1.getPackageName() : "";
+            String pkg2 = cn2 != null ? cn2.getPackageName() : "";
+
+            // Wenn der Nutzer inzwischen manuell eine ganz andere App geöffnet hat, nicht stören
+            if (now != null && !now.equals(pkg1) && !now.equals(pkg2) && !now.equals(getPackageName())) return;
+            if (getPackageName().equals(now) && hasWindowFocus()) return;
+
+            try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); }
+            catch (Throwable e) { BtBridge.log("Al encender, moveTaskToFront: " + e); }
+            try {
+                startActivity(new Intent(Main.this, Main.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+            } catch (Throwable ignored) { }
+            BtBridge.log("Al encender: vuelta al inicio");
+        }};
+
+        // Start von App 2 (falls konfiguriert) + anschließende Rückkehr zu StradaOS
+        final Runnable startSecondOrHome = new Runnable() { public void run() {
+            if (isFinishing()) return;
+            if (comp2.length() > 0) {
+                final ComponentName cn2 = ComponentName.unflattenFromString(comp2);
+                if (cn2 != null && launchComponent(cn2)) {
+                    BtBridge.log("Al encender: abriendo segunda app " + cn2.getPackageName());
+                    h.postDelayed(returnHome, 3500);
+                    return;
+                }
+            }
+            returnHome.run();
+        }};
+
+        // Start von App 1
         h.postDelayed(new Runnable() { public void run() {
             if (isFinishing()) return;
-            final ComponentName cn = ComponentName.unflattenFromString(comp);
-            if (cn == null || !launchComponent(cn)) return;
-            final boolean play = prefs.getBoolean("boot_play", false);
-            if (play) bootPlay(cn.getPackageName());
-            h.postDelayed(new Runnable() { public void run() {
-                // si el usuario ya abrió otra cosa, no se le quita
-                String now = topPackage();
-                if (now != null && !now.equals(cn.getPackageName()) && !now.equals(getPackageName())) return;
-                if (getPackageName().equals(now) && hasWindowFocus()) return;   // ya está en el inicio
-                // 2.41: como la vuelta del Bluetooth (2.30): solo startActivity no traía StradaOS al frente (comprobado en
-                // los emuladores 4.1, 4.2, 6 y 14: se quedaba en la app abierta). Primero la tarea propia (REORDER_TASKS).
-                try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); }
-                catch (Throwable e) { BtBridge.log("Al encender, moveTaskToFront: " + e); }
-                try {
-                    startActivity(new Intent(Main.this, Main.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
-                } catch (Throwable ignored) { }
-                BtBridge.log("Al encender: vuelta al inicio");
-            }}, play ? 4500 : 3500);   // con «Reproducir al abrir», un poco más para que alcance a sonar
+            if (comp1.length() > 0) {
+                final ComponentName cn1 = ComponentName.unflattenFromString(comp1);
+                if (cn1 != null && launchComponent(cn1)) {
+                    final boolean play = prefs.getBoolean("boot_play", false);
+                    if (play) bootPlay(cn1.getPackageName());
+                    h.postDelayed(startSecondOrHome, play ? 4500 : 3500);
+                    return;
+                }
+            }
+            startSecondOrHome.run();
         }}, delay);
     }
+
 
     /**
      * #60 (VishwaPrabhathiya): con la app de música recién abierta al encender, le pide reproducir. Primero la tecla
