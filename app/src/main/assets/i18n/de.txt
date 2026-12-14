@@ -2375,3 +2375,5 @@ Quedan {} min de prueba · Comprar	Noch {} Min. Test · Kaufen
 Prueba: el código no coincide	Test: Der Code passt nicht
 Ver el anuncio en esta pantalla	Werbung auf diesem Bildschirm ansehen
 No se pudo abrir el navegador de esta pantalla.	Der Browser dieses Bildschirms konnte nicht geöffnet werden.
+Segunda app al encender	Zweite App beim Einschalten
+Se abre después de la primera app y luego vuelve al inicio	Wird nach der ersten App geöffnet und kehrt dann zum Startbildschirm zurück
