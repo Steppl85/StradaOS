@@ -6034,7 +6034,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
-            buildCellStatus(st, TEXT);
+            buildCellStatus(right, TEXT);
         }
         if (prefs.getBoolean("weather_on", true)) {
             cdTopWx = new LinearLayout(this);
@@ -7815,7 +7815,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
-            buildCellStatus(st, TEXT);
+            buildCellStatus(right, TEXT);
         }
         if (noDock) {
             FrameLayout apps = faroIconBtn(Faro.I_APPS, 34, 16, Faro.tile(LIGHT));
@@ -8509,7 +8509,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
-            buildCellStatus(st, TEXT);
+            buildCellStatus(right, TEXT);
         }
         place(board, left, x, y, w * 0.3f, cbTopH);
         // Android Auto y CarPlay: siempre a la vista en la barra, centrados sobre la tarjeta del vehículo en horizontal
