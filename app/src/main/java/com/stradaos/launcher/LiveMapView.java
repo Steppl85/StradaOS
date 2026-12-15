@@ -763,6 +763,37 @@ public class LiveMapView extends View {
         return out;
     }
 
+        /** Verstärkt Grün (frei) und Rot/Orange (Stau) und macht die Linien durch Versatz dicker. */
+    static Bitmap enhanceTraffic(Bitmap src) {
+        int w = src.getWidth(), h = src.getHeight();
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(out);
+
+        // 1. Rot und Grün gleichermaßen knallig machen, Blau für reinere Farben absenken
+        android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix();
+        cm.setSaturation(1.8f); // Sättigung auf 180 % für kräftige Signalfarben
+        cm.postConcat(new android.graphics.ColorMatrix(new float[]{
+                1.45f, 0,     0,     0, 15,  // Rot (Stau) stark anheben & aufhellen
+                0,     1.45f, 0,     0, 15,  // Grün (frei) stark anheben & aufhellen
+                0,     0,     0.75f, 0, 0,   // Blau reduzieren (verhindert blasse Pastelltöne)
+                0,     0,     0,     1, 0    // Alpha unverändert
+        }));
+
+        Paint pt = new Paint(Paint.FILTER_BITMAP_FLAG);
+        pt.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
+
+        // 2. Linien verdicken durch leicht versetztes Zeichnen (ca. +3 px Breite)
+        float spread = 1.5f;
+        c.drawBitmap(src, -spread, 0, pt);
+        c.drawBitmap(src, spread, 0, pt);
+        c.drawBitmap(src, 0, -spread, pt);
+        c.drawBitmap(src, 0, spread, pt);
+        c.drawBitmap(src, 0, 0, pt);
+
+        src.recycle();
+        return out;
+    }
+
     private static void deleteOld(final File d) {
         if (!d.exists()) return;
         new Thread(new Runnable() { public void run() {
@@ -2345,6 +2376,7 @@ public class LiveMapView extends View {
                         }
                     } else if (layer == L_TRAFFIC) {
                         b = fetchTrafficTile(z, x, y);
+                        if (b != null) b = enhanceTraffic(b);
                     } else {
                         File f = tileFile(pv, layer, z, x, y);
                         if (f.exists()) b = BitmapFactory.decodeFile(f.getAbsolutePath());
