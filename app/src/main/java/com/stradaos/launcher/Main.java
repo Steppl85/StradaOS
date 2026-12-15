@@ -133,7 +133,6 @@ public class Main extends Activity {
     private ImageView wifiIc, btIc;
     // NEU: Mobilfunk-Status (Balken-View + Text wie 4G/5G)
     private View cellBarsView;
-    private TextView cellTypeTv;
     /** Reproductor vertical (tarjeta alta, p. ej. con la barra lateral): carátula y botones más grandes. */
     private boolean tallPlayer;
     /** Escala de 1024x600 para Ajustes, el cajón y sus ventanas: con la barra lateral el inicio se agranda, pero
@@ -2037,19 +2036,14 @@ public class Main extends Activity {
         private int cellLevel = -1; // -1 = keine SIM / kein Modul, 0..4 = Balken
     private String cellType = ""; // "5G", "4G", "3G", "E"
 
-    /** Erzeugt die Mobilfunk-Anzeige (Netztyp + 4 Empfangsbalken) für die Statusleiste. */
-    private View buildCellStatus(LinearLayout parent, int textColor) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
+    /** Erzeugt ein kompaktes Mobilfunk-Symbol (Netztyp oben links über den 4 Empfangsbalken). */
+    private View buildCellStatus(LinearLayout parent, final int textColor) {
+        FrameLayout box = new FrameLayout(this);
         box.setPadding((int) (4 * s), 0, (int) (6 * s), 0);
-
-        cellTypeTv = tv("", 11, textColor, true);
-        cellTypeTv.setPadding(0, 0, (int) (3 * s), 0);
-        box.addView(cellTypeTv);
 
         cellBarsView = new View(this) {
             private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.Paint tp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             @Override
             protected void onDraw(android.graphics.Canvas c) {
                 super.onDraw(c);
@@ -2057,19 +2051,38 @@ public class Main extends Activity {
                 int bars = 4;
                 float gap = 2 * s;
                 float bw = (w - gap * (bars - 1)) / bars;
+
+                // 1. Die 4 Empfangsbalken zeichnen
                 for (int i = 0; i < bars; i++) {
-                    float bh = h * (0.35f + 0.65f * ((i + 1) / (float) bars));
+                    float bh = h * (0.32f + 0.68f * ((i + 1) / (float) bars));
+                    // Die ersten beiden Balken links etwas kürzen, wenn oben ein Text steht
+                    if (i < 2 && (!cellType.isEmpty() || cellLevel == 0)) {
+                        bh = Math.min(bh, h * 0.45f);
+                    }
                     float left = i * (bw + gap);
                     boolean active = cellLevel > i;
                     p.setColor(textColor);
                     p.setAlpha(active ? 255 : 75);
                     c.drawRoundRect(new android.graphics.RectF(left, h - bh, left + bw, h), 1.5f * s, 1.5f * s, p);
                 }
+
+                // 2. Netztyp (5G/4G/3G/E) oder ✕ klein oben links einzeichnen
+                String label = cellLevel == 0 ? "✕" : cellType;
+                if (!label.isEmpty()) {
+                    tp.setColor(textColor);
+                    tp.setAlpha(255);
+                    tp.setTextSize(8.5f * s * FONT);
+                    tp.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+                    c.drawText(label, 0, 8f * s * FONT, tp);
+                }
             }
         };
-        box.addView(cellBarsView, new LinearLayout.LayoutParams((int) (18 * s), (int) (14 * s)));
 
-        // Kurzer Tipp zeigt Anbieter/Status als Toast, langer Druck öffnet Mobilfunk-Einstellungen
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (22 * s), (int) (18 * s));
+        lp.gravity = Gravity.CENTER;
+        box.addView(cellBarsView, lp);
+
+        // Kurzer Tipp zeigt Anbieter & Status als Toast, langer Druck öffnet Mobilfunk-Einstellungen
         box.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 toast(cellLevel < 0 ? "Kein Mobilfunknetz" : "Mobilfunk: " + (cellType.isEmpty() ? "Verbunden" : cellType) + " (" + cellLevel + "/4)");
@@ -2091,7 +2104,7 @@ public class Main extends Activity {
 
     /** Liest Mobilfunknetz-Typ (5G/4G/3G/E) und Signalstärke (0-4) aus. */
     private void updateCellStatus() {
-        if (cellBarsView == null || cellTypeTv == null) return;
+        if (cellBarsView == null) return;
         View box = (View) cellBarsView.getParent();
         try {
             android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
@@ -2148,7 +2161,6 @@ public class Main extends Activity {
                 default:
                     cellType = ""; break;
             }
-            cellTypeTv.setText(cellLevel == 0 ? "✕" : cellType);
             cellBarsView.invalidate();
         } catch (Throwable e) {
             cellLevel = -1;
@@ -7056,7 +7068,7 @@ public class Main extends Activity {
         gear.setContentDescription(I18n.t("Ajustes"));
         icons.addView(gear, new LinearLayout.LayoutParams((int) (36 * s), (int) (32 * s)));
         gear.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openSettings(); } });
-        float iw = (prefs.getBoolean("status_icons", true) ? 116 : 0) + (noDock ? 34 : 0) + 36;
+        float iw = (prefs.getBoolean("status_icons", true) ? 104 : 0) + (noDock ? 34 : 0) + 36;
         // la hora tan grande como quepa (sin el tamaño de letra de Apariencia: ya llena la tarjeta)
         float dateH = 18, wxH = withWx ? 22 : 0;
         float em = Math.min((w - 2 * p) / (vertical ? 3.4f : 3.9f), (hh - 2 * p + 6 - dateH - 8 - (wxH > 0 ? wxH + 8 : 0)) / 1.0f);
