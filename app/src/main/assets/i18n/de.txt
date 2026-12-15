@@ -2375,5 +2375,10 @@ Quedan {} min de prueba · Comprar	Noch {} Min. Test · Kaufen
 Prueba: el código no coincide	Test: Der Code passt nicht
 Ver el anuncio en esta pantalla	Werbung auf diesem Bildschirm ansehen
 No se pudo abrir el navegador de esta pantalla.	Der Browser dieses Bildschirms konnte nicht geöffnet werden.
-Segunda app al encender	Zweite App beim Einschalten
-Se abre después de la primera app y luego vuelve al inicio	Wird nach der ersten App geöffnet und kehrt dann zum Startbildschirm zurück
+Segunda app al encender	Zweite App beim Start
+Se abre después de la primera app y luego vuelve al inicio	Wird nach der ersten App geöffnet und kehrt danach zum Startbildschirm zurück
+Tiempo de espera (1.ª app)	Wartezeit (1. App)
+Tiempo antes de abrir la segunda app o volver al inicio	Zeit bis zum Öffnen der zweiten App oder der Rückkehr zum Startbildschirm
+Tiempo de espera (2.ª app)	Wartezeit (2. App)
+Tiempo antes de volver a StradaOS	Zeit bis zur Rückkehr zu StradaOS
+
