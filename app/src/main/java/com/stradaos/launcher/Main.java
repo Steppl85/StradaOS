@@ -131,6 +131,9 @@ public class Main extends Activity {
     private Gauge carGauge, mapGauge;
     private View mapGaugeBox;   // velocímetro del mapa en una esquina de abajo: baja junto con el panel
     private ImageView wifiIc, btIc;
+    // NEU: Mobilfunk-Status (Balken-View + Text wie 4G/5G)
+    private View cellBarsView;
+    private TextView cellTypeTv;
     /** Reproductor vertical (tarjeta alta, p. ej. con la barra lateral): carátula y botones más grandes. */
     private boolean tallPlayer;
     /** Escala de 1024x600 para Ajustes, el cajón y sus ventanas: con la barra lateral el inicio se agranda, pero
@@ -524,9 +527,12 @@ public class Main extends Activity {
         try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
         if (homeFixing && SDK < 29) h.postDelayed(new Runnable() { public void run() { homeResult(); } }, 700);
         immersive();
-        if (SDK >= 23 && !askedPerms) {
+                if (SDK >= 23 && !askedPerms) {
             askedPerms = true;
             try { Modern.ensurePermissions(this, 77); } catch (Throwable ignored) { }
+            if (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.READ_PHONE_STATE}, 90);
+            }
         }
         if (mediaWatcher != null) mediaWatcher.start();
         guardUsb();
@@ -671,6 +677,10 @@ public class Main extends Activity {
 
     /** Android 6+: respuesta a la solicitud de permisos. */
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == 90) {
+            updateCellStatus();
+            return;
+        }
         if (req == ObdDialogs.REQ_BT_SCAN) {
             obdDialogs().onPermission(res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
             return;
@@ -1947,6 +1957,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
+            buildCellStatus(st, TEXT);
             right.addView(st);
         }
         right.addView(weatherBox);
@@ -2020,6 +2031,129 @@ public class Main extends Activity {
     private void updateStatusIcons() {
         if (wifiIc != null) setStatusIcon(wifiIc, wifiState(), "wifi", "wifi_off", "wifi");
         if (btIc != null) setStatusIcon(btIc, btState(), "bluetooth", "bluetooth_disabled", "bluetooth_connected");
+        updateCellStatus();
+    }
+
+        private int cellLevel = -1; // -1 = keine SIM / kein Modul, 0..4 = Balken
+    private String cellType = ""; // "5G", "4G", "3G", "E"
+
+    /** Erzeugt die Mobilfunk-Anzeige (Netztyp + 4 Empfangsbalken) für die Statusleiste. */
+    private View buildCellStatus(LinearLayout parent, int textColor) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding((int) (4 * s), 0, (int) (6 * s), 0);
+
+        cellTypeTv = tv("", 11, textColor, true);
+        cellTypeTv.setPadding(0, 0, (int) (3 * s), 0);
+        box.addView(cellTypeTv);
+
+        cellBarsView = new View(this) {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override
+            protected void onDraw(android.graphics.Canvas c) {
+                super.onDraw(c);
+                int w = getWidth(), h = getHeight();
+                int bars = 4;
+                float gap = 2 * s;
+                float bw = (w - gap * (bars - 1)) / bars;
+                for (int i = 0; i < bars; i++) {
+                    float bh = h * (0.35f + 0.65f * ((i + 1) / (float) bars));
+                    float left = i * (bw + gap);
+                    boolean active = cellLevel > i;
+                    p.setColor(textColor);
+                    p.setAlpha(active ? 255 : 75);
+                    c.drawRoundRect(new android.graphics.RectF(left, h - bh, left + bw, h), 1.5f * s, 1.5f * s, p);
+                }
+            }
+        };
+        box.addView(cellBarsView, new LinearLayout.LayoutParams((int) (18 * s), (int) (14 * s)));
+
+        // Kurzer Tipp zeigt Anbieter/Status als Toast, langer Druck öffnet Mobilfunk-Einstellungen
+        box.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                toast(cellLevel < 0 ? "Kein Mobilfunknetz" : "Mobilfunk: " + (cellType.isEmpty() ? "Verbunden" : cellType) + " (" + cellLevel + "/4)");
+            }
+        });
+        box.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View v) {
+                openSettingsPage(Settings.ACTION_DATA_ROAMING_SETTINGS, new Runnable() {
+                    public void run() { openSystemSettings(); }
+                });
+                return true;
+            }
+        });
+
+        parent.addView(box, new LinearLayout.LayoutParams(-2, (int) (32 * s)));
+        updateCellStatus();
+        return box;
+    }
+
+    /** Liest Mobilfunknetz-Typ (5G/4G/3G/E) und Signalstärke (0-4) aus. */
+    private void updateCellStatus() {
+        if (cellBarsView == null || cellTypeTv == null) return;
+        View box = (View) cellBarsView.getParent();
+        try {
+            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+            if (tm == null || tm.getSimState() != android.telephony.TelephonyManager.SIM_STATE_READY) {
+                cellLevel = -1;
+                box.setVisibility(View.GONE);
+                return;
+            }
+            box.setVisibility(View.VISIBLE);
+
+            // Signalstärke (API 28+ direkt über getSignalStrength)
+            int lvl = 0;
+            if (SDK >= 28 && tm.getSignalStrength() != null) {
+                lvl = tm.getSignalStrength().getLevel(); // 0..4
+            } else {
+                // Fallback für ältere Android-Headunits (API 17+)
+                if (SDK < 23 || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    List<android.telephony.CellInfo> cells = tm.getAllCellInfo();
+                    if (cells != null) {
+                        for (android.telephony.CellInfo ci : cells) {
+                            if (!ci.isRegistered()) continue;
+                            if (ci instanceof android.telephony.CellInfoLte)
+                                lvl = ((android.telephony.CellInfoLte) ci).getCellSignalStrength().getLevel();
+                            else if (ci instanceof android.telephony.CellInfoWcdma)
+                                lvl = ((android.telephony.CellInfoWcdma) ci).getCellSignalStrength().getLevel();
+                            else if (ci instanceof android.telephony.CellInfoGsm)
+                                lvl = ((android.telephony.CellInfoGsm) ci).getCellSignalStrength().getLevel();
+                            break;
+                        }
+                    }
+                }
+            }
+            cellLevel = Math.max(0, Math.min(4, lvl));
+
+            // Netztyp bestimmen (benötigt READ_PHONE_STATE ab Android 10)
+            int netType = android.telephony.TelephonyManager.NETWORK_TYPE_UNKNOWN;
+            if (SDK < 23 || checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+                netType = SDK >= 24 ? tm.getDataNetworkType() : tm.getNetworkType();
+            }
+            switch (netType) {
+                case 20: // TelephonyManager.NETWORK_TYPE_NR (5G)
+                    cellType = "5G"; break;
+                case android.telephony.TelephonyManager.NETWORK_TYPE_LTE:
+                    cellType = "4G"; break;
+                case android.telephony.TelephonyManager.NETWORK_TYPE_HSDPA:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_HSUPA:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_HSPA:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_HSPAP:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_UMTS:
+                    cellType = "3G"; break;
+                case android.telephony.TelephonyManager.NETWORK_TYPE_EDGE:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_GPRS:
+                    cellType = "E"; break;
+                default:
+                    cellType = ""; break;
+            }
+            cellTypeTv.setText(cellLevel == 0 ? "✕" : cellType);
+            cellBarsView.invalidate();
+        } catch (Throwable e) {
+            cellLevel = -1;
+            box.setVisibility(View.GONE);
+        }
     }
 
     private final Runnable statusRefresh = new Runnable() { public void run() { updateStatusIcons(); } };
@@ -5232,6 +5366,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
+            buildCellStatus(st, TEXT);
             right.addView(st);
         }
         if (noDock) {
@@ -5899,6 +6034,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
+            buildCellStatus(st, TEXT);
         }
         if (prefs.getBoolean("weather_on", true)) {
             cdTopWx = new LinearLayout(this);
@@ -6902,6 +7038,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
+            buildCellStatus(icons, Mirage.text(LIGHT));
             if (LIGHT) { wifiIc.setColorFilter(Mirage.text(true)); btIc.setColorFilter(Mirage.text(true)); }
         }
         if (noDock) {
@@ -6919,7 +7056,7 @@ public class Main extends Activity {
         gear.setContentDescription(I18n.t("Ajustes"));
         icons.addView(gear, new LinearLayout.LayoutParams((int) (36 * s), (int) (32 * s)));
         gear.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openSettings(); } });
-        float iw = (prefs.getBoolean("status_icons", true) ? 72 : 0) + (noDock ? 34 : 0) + 36;
+        float iw = (prefs.getBoolean("status_icons", true) ? 116 : 0) + (noDock ? 34 : 0) + 36;
         // la hora tan grande como quepa (sin el tamaño de letra de Apariencia: ya llena la tarjeta)
         float dateH = 18, wxH = withWx ? 22 : 0;
         float em = Math.min((w - 2 * p) / (vertical ? 3.4f : 3.9f), (hh - 2 * p + 6 - dateH - 8 - (wxH > 0 ? wxH + 8 : 0)) / 1.0f);
@@ -7678,6 +7815,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
+            buildCellStatus(st, TEXT);
         }
         if (noDock) {
             FrameLayout apps = faroIconBtn(Faro.I_APPS, 34, 16, Faro.tile(LIGHT));
@@ -8371,6 +8509,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
+            buildCellStatus(st, TEXT);
         }
         place(board, left, x, y, w * 0.3f, cbTopH);
         // Android Auto y CarPlay: siempre a la vista en la barra, centrados sobre la tarjeta del vehículo en horizontal
@@ -8881,6 +9020,7 @@ public class Main extends Activity {
                     if (clwBt) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
+            buildCellStatus(st, TEXT);
             right.addView(st);
         }
         // el clima de arriba solo con «Solo mapa» (con la cabecera ya tiene su tarjeta)
