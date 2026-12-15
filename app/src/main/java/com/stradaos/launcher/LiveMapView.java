@@ -729,15 +729,26 @@ public class LiveMapView extends View {
     private boolean netNow;
     long netCheckAt;
 
-    boolean netFirst() {
-        if (!fileBackup || fileMap == null) return false;
+    private void checkOnlineRecovery() {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - netCheckAt > 3000) {
             netCheckAt = now;
             boolean was = netNow;
             netNow = Nav.hasNetwork(getContext());
-            if (was != netNow) invalidate();
+            if (netNow && (!was || netOffline || netErrors >= 3)) {
+                netErrors = 0;
+                netOffline = false;
+                synchronized (queue) { failed.clear(); }
+                invalidate();
+            } else if (was != netNow) {
+                invalidate();
+            }
         }
+    }
+
+    boolean netFirst() {
+        if (!fileBackup || fileMap == null) return false;
+        checkOnlineRecovery();
         return netNow && !netOffline;
     }
 
@@ -841,7 +852,10 @@ public class LiveMapView extends View {
                 + "\n" + Net.initInfo + "\nAndroid " + android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ")";
     }
     static volatile boolean netOffline;
-    public boolean offline() { return netErrors >= 3; }
+    public boolean offline() {
+        if (netErrors >= 3) checkOnlineRecovery();
+        return netErrors >= 3;
+    }
     static boolean isOffline() { return netOffline; }
 
     private static String sources() {
@@ -1398,6 +1412,9 @@ public class LiveMapView extends View {
         if (bd) c.drawRect(0, 0, w, h, back);
         else c.drawColor(MapStyle.background(Main.MAP_LIGHT));
         long now = SystemClock.uptimeMillis();
+                if (netOffline || netErrors >= 3) {
+            checkOnlineRecovery();
+        }
         if (lastDrawAt > 0 && now - lastDrawAt < 250) {   // cuadro seguido del anterior: cuenta para la fluidez
             int k = viewTilt ? 1 : 0;
             fpsMs[k] += now - lastDrawAt; fpsN[k]++;
