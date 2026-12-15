@@ -15444,6 +15444,33 @@ public class Main extends Activity {
                     }});
                 }});
         }
+        // --- NEU: Wartezeiten für den Autostart einstellbar machen ---
+        if (bootApp.length() > 0) {
+            final int[] waitOpts = {1000, 2000, 3000, 4000, 5000, 6000};
+            final String[] waitLabels = {"1 s", "2 s", "3 s", "4 s", "5 s", "6 s"};
+
+            int cur1 = prefs.getInt("boot_delay_1", 3000);
+            int sel1 = 2; // Standard: 3 s
+            for (int i = 0; i < waitOpts.length; i++) if (waitOpts[i] == cur1) sel1 = i;
+            choice(hm, "Tiempo de espera (1.ª app)", "Tiempo antes de abrir la segunda app o volver al inicio", waitLabels, sel1, new IntCb() {
+                public void on(int i) {
+                    prefs.edit().putInt("boot_delay_1", waitOpts[i]).apply();
+                    showSettings(settingsCat);
+                }
+            });
+
+            if (prefs.getString("boot_app_2", "").length() > 0) {
+                int cur2 = prefs.getInt("boot_delay_2", 2000);
+                int sel2 = 1; // Standard: 2 s
+                for (int i = 0; i < waitOpts.length; i++) if (waitOpts[i] == cur2) sel2 = i;
+                choice(hm, "Tiempo de espera (2.ª app)", "Tiempo antes de volver a StradaOS", waitLabels, sel2, new IntCb() {
+                    public void on(int i) {
+                        prefs.edit().putInt("boot_delay_2", waitOpts[i]).apply();
+                        showSettings(settingsCat);
+                    }
+                });
+            }
+        }
         // 2.38 (#80, #48): bienvenida con el logo y saludo por voz; al activarla la voz viene encendida y se muestra una vez
         final boolean wOn = prefs.getBoolean("welcome_on", false);
         toggle(hm, "Bienvenida al encender", "Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla",
@@ -15789,7 +15816,10 @@ public class Main extends Activity {
     private long screenOffAt;
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { screenOffAt = SystemClock.elapsedRealtime(); return; }
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { 
+                screenOffAt = SystemClock.elapsedRealtime(); 
+                return; 
+            }
             if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
                 if (welcomeOn()) showWelcome(-1);
                 runBootApp(1500);
@@ -15798,64 +15828,88 @@ public class Main extends Activity {
         }
     };
 
-        private void runBootApp(long delay) {
+    /** Prüft, ob gerade eine Rückfahrkamera- oder AV-In-App im Vordergrund liegt. */
+    private boolean isCameraActive() {
+        String top = topPackage();
+        if (top == null) return false;
+        String p = top.toLowerCase(Locale.US);
+        return p.contains("backcar") || p.contains("camera") || p.contains("avin") 
+            || p.contains("dvr") || p.contains("reverse") || p.contains("cam");
+    }
+
+    private void runBootApp(long delay) {
         final String comp1 = prefs.getString("boot_app", "");
         final String comp2 = prefs.getString("boot_app_2", "");
         if ((comp1.length() == 0 && comp2.length() == 0) || !prefs.getBoolean("setup_done", false)) return;
         if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);
 
-        // Hilfsmethode zum Zurückkehren zum StradaOS-Startbildschirm
+        // 1. Zuverlässige Rückkehr zu StradaOS (wartet, falls die Rückfahrkamera noch an ist)
         final Runnable returnHome = new Runnable() { public void run() {
             if (isFinishing()) return;
-            String now = topPackage();
-            ComponentName cn1 = comp1.length() > 0 ? ComponentName.unflattenFromString(comp1) : null;
-            ComponentName cn2 = comp2.length() > 0 ? ComponentName.unflattenFromString(comp2) : null;
-            String pkg1 = cn1 != null ? cn1.getPackageName() : "";
-            String pkg2 = cn2 != null ? cn2.getPackageName() : "";
+            if (isCameraActive()) {
+                h.postDelayed(this, 1000); // Kamera läuft noch -> 1 Sekunde warten
+                return;
+            }
+            // Offizieller System-Home-Intent (virtueller Druck auf die Home-Taste)
+            try {
+                Intent home = new Intent(Intent.ACTION_MAIN);
+                home.addCategory(Intent.CATEGORY_HOME);
+                home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                startActivity(home);
+            } catch (Throwable ignored) { }
 
-            // Wenn der Nutzer inzwischen manuell eine ganz andere App geöffnet hat, nicht stören
-            if (now != null && !now.equals(pkg1) && !now.equals(pkg2) && !now.equals(getPackageName())) return;
-            if (getPackageName().equals(now) && hasWindowFocus()) return;
-
-            try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); }
-            catch (Throwable e) { BtBridge.log("Al encender, moveTaskToFront: " + e); }
+            // Direkte Rückkehr als Backup
+            try { 
+                ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); 
+            } catch (Throwable e) { 
+                BtBridge.log("Al encender, moveTaskToFront: " + e); 
+            }
             try {
                 startActivity(new Intent(Main.this, Main.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             } catch (Throwable ignored) { }
             BtBridge.log("Al encender: vuelta al inicio");
         }};
 
-        // Start von App 2 (falls konfiguriert) + anschließende Rückkehr zu StradaOS
+        // 2. Start der zweiten App (liest Wartezeit aus dem Menü)
         final Runnable startSecondOrHome = new Runnable() { public void run() {
             if (isFinishing()) return;
+            if (isCameraActive()) {
+                h.postDelayed(this, 1000);
+                return;
+            }
             if (comp2.length() > 0) {
                 final ComponentName cn2 = ComponentName.unflattenFromString(comp2);
                 if (cn2 != null && launchComponent(cn2)) {
                     BtBridge.log("Al encender: abriendo segunda app " + cn2.getPackageName());
-                    h.postDelayed(returnHome, 3500);
+                    h.postDelayed(returnHome, prefs.getInt("boot_delay_2", 2000));
                     return;
                 }
             }
             returnHome.run();
         }};
 
-        // Start von App 1
+        // 3. Start der ersten App (liest Wartezeit aus dem Menü)
         h.postDelayed(new Runnable() { public void run() {
             if (isFinishing()) return;
+            if (isCameraActive()) {
+                h.postDelayed(this, 1000);
+                return;
+            }
             if (comp1.length() > 0) {
                 final ComponentName cn1 = ComponentName.unflattenFromString(comp1);
                 if (cn1 != null && launchComponent(cn1)) {
                     final boolean play = prefs.getBoolean("boot_play", false);
                     if (play) bootPlay(cn1.getPackageName());
-                    h.postDelayed(startSecondOrHome, play ? 4500 : 3500);
+                    int wait1 = prefs.getInt("boot_delay_1", 3000);
+                    if (play && wait1 < 4000) wait1 = 4000;
+                    h.postDelayed(startSecondOrHome, wait1);
                     return;
                 }
             }
             startSecondOrHome.run();
         }}, delay);
     }
-
 
     /**
      * #60 (VishwaPrabhathiya): con la app de música recién abierta al encender, le pide reproducir. Primero la tecla
