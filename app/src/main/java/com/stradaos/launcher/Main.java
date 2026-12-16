@@ -732,8 +732,15 @@ public class Main extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) immersive();
+        if (hasFocus) {
+            immersive();
+            if (bootPending) {
+                bootPending = false;
+                runBootApp(500);
+            }
+        }
     }
+
 
     /** Tema «Sistema»: la pantalla pasó a modo oscuro o claro (p. ej. al encender las luces): se cambia al instante. */
     @Override
@@ -15813,6 +15820,7 @@ public class Main extends Activity {
      * Muchas pantallas no se apagan del todo con el carro: se duermen. Al despertar después de un buen rato
      * (el carro estuvo apagado) también cuenta como «encender», si StradaOS es lo que está a la vista.
      */
+    private boolean bootPending;
     private long screenOffAt;
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
@@ -15820,7 +15828,7 @@ public class Main extends Activity {
                 screenOffAt = SystemClock.elapsedRealtime(); 
                 return; 
             }
-            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
+            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L) {
                 if (welcomeOn()) showWelcome(-1);
                 runBootApp(1500);
             }
@@ -15828,13 +15836,35 @@ public class Main extends Activity {
         }
     };
 
-    /** Prüft, ob gerade eine Rückfahrkamera- oder AV-In-App im Vordergrund liegt. */
-    private boolean isCameraActive() {
+    /** Prüft über Paketname UND Topway TS10 MCU-Properties, ob gerade der Rückwärtsgang drin ist. */
+    private boolean isCameraPackage() {
+        // 1. Prüfung über Android-Paketname
         String top = topPackage();
-        if (top == null) return false;
-        String p = top.toLowerCase(Locale.US);
-        return p.contains("backcar") || p.contains("camera") || p.contains("avin") 
-            || p.contains("dvr") || p.contains("reverse") || p.contains("cam");
+        if (top != null) {
+            String p = top.toLowerCase(Locale.US);
+            if (p.contains("backcar") || p.contains("camera") || p.contains("avin") 
+                || p.contains("dvr") || p.contains("reverse") || p.contains("cam")) return true;
+        }
+        // 2. Prüfung über System-Settings (Topway TS10 / TS18 / FYT)
+        try {
+            if (android.provider.Settings.System.getInt(getContentResolver(), "backcar_status", 0) == 1) return true;
+            if (android.provider.Settings.System.getInt(getContentResolver(), "reverse_status", 0) == 1) return true;
+        } catch (Throwable ignored) { }
+        // 3. Prüfung über Topway TS10 System-Properties
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            java.lang.reflect.Method get = sp.getMethod("get", String.class, String.class);
+            for (String key : new String[]{"sys.backcar.status", "sys.tw.backcar", "persist.sys.backcar"}) {
+                String val = (String) get.invoke(null, key, "0");
+                if ("1".equals(val) || "true".equalsIgnoreCase(val)) return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
+    /** Prüft vor dem allerersten Start, ob die Kamera läuft oder StradaOS noch verdeckt ist. */
+    private boolean isBlockedBeforeStart() {
+        return !resumed || !hasWindowFocus() || isCameraPackage();
     }
 
     private void runBootApp(long delay) {
@@ -15842,23 +15872,22 @@ public class Main extends Activity {
         final String comp2 = prefs.getString("boot_app_2", "");
         if ((comp1.length() == 0 && comp2.length() == 0) || !prefs.getBoolean("setup_done", false)) return;
         if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);
+        bootPending = true;
 
-        // 1. Zuverlässige Rückkehr zu StradaOS (wartet, falls die Rückfahrkamera noch an ist)
+        // 1. Rückkehr zu StradaOS (wartet nur, falls zwischendurch die Kamera-App aufgeht)
         final Runnable returnHome = new Runnable() { public void run() {
             if (isFinishing()) return;
-            if (isCameraActive()) {
-                h.postDelayed(this, 1000); // Kamera läuft noch -> 1 Sekunde warten
+            if (isCameraPackage()) {
+                h.postDelayed(this, 1000);
                 return;
             }
-            // Offizieller System-Home-Intent (virtueller Druck auf die Home-Taste)
+            bootPending = false;
             try {
                 Intent home = new Intent(Intent.ACTION_MAIN);
                 home.addCategory(Intent.CATEGORY_HOME);
                 home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                 startActivity(home);
             } catch (Throwable ignored) { }
-
-            // Direkte Rückkehr als Backup
             try { 
                 ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); 
             } catch (Throwable e) { 
@@ -15871,10 +15900,10 @@ public class Main extends Activity {
             BtBridge.log("Al encender: vuelta al inicio");
         }};
 
-        // 2. Start der zweiten App (liest Wartezeit aus dem Menü)
+        // 2. Start der zweiten App
         final Runnable startSecondOrHome = new Runnable() { public void run() {
             if (isFinishing()) return;
-            if (isCameraActive()) {
+            if (isCameraPackage()) {
                 h.postDelayed(this, 1000);
                 return;
             }
@@ -15889,13 +15918,14 @@ public class Main extends Activity {
             returnHome.run();
         }};
 
-        // 3. Start der ersten App (liest Wartezeit aus dem Menü)
+        // 3. Start der ersten App (wartet, solange die Rückfahrkamera beim Start aktiv ist)
         h.postDelayed(new Runnable() { public void run() {
             if (isFinishing()) return;
-            if (isCameraActive()) {
+            if (isBlockedBeforeStart()) {
                 h.postDelayed(this, 1000);
                 return;
             }
+            bootPending = false;
             if (comp1.length() > 0) {
                 final ComponentName cn1 = ComponentName.unflattenFromString(comp1);
                 if (cn1 != null && launchComponent(cn1)) {
