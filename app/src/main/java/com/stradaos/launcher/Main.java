@@ -321,6 +321,14 @@ public class Main extends Activity {
             sf.addAction(Intent.ACTION_SCREEN_ON);
             registerReceiver(screenReceiver, sf);
         } catch (Throwable ignored) { }
+        try {
+            IntentFilter bf2 = new IntentFilter();
+            bf2.addAction("com.ts.MainUI.BACKCAR");
+            bf2.addAction("com.tw.action.BACKCAR");
+            bf2.addAction("android.intent.action.BACKCAR");
+            bf2.addAction("com.autochips.backcar");
+            registerReceiver(backcarReceiver, bf2);
+        } catch (Throwable ignored) { }
         maybeWelcomeAtBoot();
         maybeBootApp();
         bt.onPhoneStarted = new Runnable() { public void run() { onPhoneStartedBt(); } };
@@ -493,6 +501,7 @@ public class Main extends Activity {
         h.removeCallbacks(themeRecheck);
         stopFyt();
         try { unregisterReceiver(screenReceiver); } catch (Throwable ignored) { }
+        try { unregisterReceiver(backcarReceiver); } catch (Throwable ignored) { }
         try { prefs.unregisterOnSharedPreferenceChangeListener(backupWatch); } catch (Throwable ignored) { }
         try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) { }
         try { unregisterReceiver(timeReceiver); } catch (Exception ignored) { }
@@ -15817,8 +15826,22 @@ public class Main extends Activity {
      */
     
     private boolean bootRunning;
-    private boolean bootInterruptedByCam;
+    private boolean reverseGearActive;
     private long screenOffAt;
+
+    private final BroadcastReceiver backcarReceiver = new BroadcastReceiver() {
+        public void onReceive(Context c, Intent i) {
+            if (i == null) return;
+            // Topway TS10 / TW senden den Status meist als boolean oder int Extra
+            boolean active = i.getBooleanExtra("status", false)
+                || i.getBooleanExtra("state", false)
+                || i.getBooleanExtra("backcar", false)
+                || i.getIntExtra("status", 0) == 1
+                || i.getIntExtra("state", 0) == 1
+                || i.getIntExtra("backcar", 0) == 1;
+            reverseGearActive = active;
+        }
+    };
 
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
@@ -15834,22 +15857,21 @@ public class Main extends Activity {
         }
     };
 
-    /** Prüft über Paketname UND alle bekannten Topway TS10 MCU-Flags, ob der Rückwärtsgang drin ist. */
+    /** Prüft über Broadcast, System-Properties und Paketnamen, ob die Rückfahrkamera aktiv ist. */
     private boolean isCameraPackage() {
+        if (reverseGearActive) return true;
         String top = topPackage();
         if (top != null) {
             String p = top.toLowerCase(Locale.US);
             if (p.contains("backcar") || p.contains("camera") || p.contains("avin") 
                 || p.contains("dvr") || p.contains("reverse") || p.contains("cam")) return true;
         }
-        // Topway TS10 / TS18 System-Settings
         for (String sKey : new String[]{"backcar_status", "reverse_status", "tw_backcar", "backcar", "is_backcar"}) {
             try {
                 if (android.provider.Settings.System.getInt(getContentResolver(), sKey, 0) == 1) return true;
                 if (android.provider.Settings.Global.getInt(getContentResolver(), sKey, 0) == 1) return true;
             } catch (Throwable ignored) { }
         }
-        // Topway TS10 System-Properties
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
             java.lang.reflect.Method get = sp.getMethod("get", String.class, String.class);
@@ -15875,13 +15897,11 @@ public class Main extends Activity {
         if ((comp1.length() == 0 && comp2.length() == 0) || !prefs.getBoolean("setup_done", false)) return;
         if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);
         bootRunning = true;
-        bootInterruptedByCam = false;
 
         // 1. Rückkehr zu StradaOS
         final Runnable returnHome = new Runnable() { public void run() {
             if (isFinishing()) { bootRunning = false; return; }
             if (isCameraPackage()) {
-                bootInterruptedByCam = true;
                 h.postDelayed(this, 1000);
                 return;
             }
@@ -15904,41 +15924,60 @@ public class Main extends Activity {
             BtBridge.log("Al encender: vuelta al inicio");
         }};
 
-        // 2. Start der zweiten App
+        // 2. Start der zweiten App (inkl. Prüfung, ob die TS10 sie wirklich gestartet hat)
         final Runnable startSecondOrHome = new Runnable() { public void run() {
             if (isFinishing()) { bootRunning = false; return; }
             if (isCameraPackage()) {
-                bootInterruptedByCam = true;
                 h.postDelayed(this, 1000);
                 return;
             }
             if (comp2.length() > 0) {
                 final ComponentName cn2 = ComponentName.unflattenFromString(comp2);
                 if (cn2 != null && launchComponent(cn2)) {
-                    BtBridge.log("Al encender: abriendo segunda app " + cn2.getPackageName());
-                    h.postDelayed(returnHome, prefs.getInt("boot_delay_2", 2000));
+                    // Nach 800ms prüfen, ob die TS10 den Start wegen Kamera verworfen hat
+                    h.postDelayed(new Runnable() { public void run() {
+                        if (isFinishing()) { bootRunning = false; return; }
+                        if (!processRunning(cn2.getPackageName())) {
+                            // Wurde blockiert -> erneut versuchen!
+                            startSecondOrHome.run();
+                            return;
+                        }
+                        BtBridge.log("Al encender: abriendo segunda app " + cn2.getPackageName());
+                        h.postDelayed(returnHome, prefs.getInt("boot_delay_2", 2000));
+                    }}, 800);
                     return;
                 }
             }
             returnHome.run();
         }};
 
-        // 3. Start der ersten App
+        // 3. Start der ersten App (inkl. Prüfung, ob die TS10 sie wirklich gestartet hat)
         h.postDelayed(new Runnable() { public void run() {
             if (isFinishing()) { bootRunning = false; return; }
             if (isBlockedBeforeStart()) {
-                bootInterruptedByCam = true;
                 h.postDelayed(this, 1000);
                 return;
             }
             if (comp1.length() > 0) {
                 final ComponentName cn1 = ComponentName.unflattenFromString(comp1);
                 if (cn1 != null && launchComponent(cn1)) {
-                    final boolean play = prefs.getBoolean("boot_play", false);
-                    if (play) bootPlay(cn1.getPackageName());
-                    int wait1 = prefs.getInt("boot_delay_1", 3000);
-                    if (play && wait1 < 4000) wait1 = 4000;
-                    h.postDelayed(startSecondOrHome, wait1);
+                    // Nach 800ms prüfen, ob die TS10 den Start wegen Kamera verworfen hat
+                    h.postDelayed(new Runnable() { public void run() {
+                        if (isFinishing()) { bootRunning = false; return; }
+                        if (!processRunning(cn1.getPackageName())) {
+                            // Wurde blockiert -> in 1 Sekunde erneut versuchen!
+                            h.postDelayed(new Runnable() { public void run() {
+                                bootRunning = false;
+                                runBootApp(500);
+                            }}, 1000);
+                            return;
+                        }
+                        final boolean play = prefs.getBoolean("boot_play", false);
+                        if (play) bootPlay(cn1.getPackageName());
+                        int wait1 = prefs.getInt("boot_delay_1", 3000);
+                        if (play && wait1 < 4000) wait1 = 4000;
+                        h.postDelayed(startSecondOrHome, wait1);
+                    }}, 800);
                     return;
                 }
             }
