@@ -321,14 +321,6 @@ public class Main extends Activity {
             sf.addAction(Intent.ACTION_SCREEN_ON);
             registerReceiver(screenReceiver, sf);
         } catch (Throwable ignored) { }
-        try {
-            IntentFilter bf2 = new IntentFilter();
-            bf2.addAction("com.ts.MainUI.BACKCAR");
-            bf2.addAction("com.tw.action.BACKCAR");
-            bf2.addAction("android.intent.action.BACKCAR");
-            bf2.addAction("com.autochips.backcar");
-            registerReceiver(backcarReceiver, bf2);
-        } catch (Throwable ignored) { }
         maybeWelcomeAtBoot();
         maybeBootApp();
         bt.onPhoneStarted = new Runnable() { public void run() { onPhoneStartedBt(); } };
@@ -501,7 +493,6 @@ public class Main extends Activity {
         h.removeCallbacks(themeRecheck);
         stopFyt();
         try { unregisterReceiver(screenReceiver); } catch (Throwable ignored) { }
-        try { unregisterReceiver(backcarReceiver); } catch (Throwable ignored) { }
         try { prefs.unregisterOnSharedPreferenceChangeListener(backupWatch); } catch (Throwable ignored) { }
         try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) { }
         try { unregisterReceiver(timeReceiver); } catch (Exception ignored) { }
@@ -15825,31 +15816,14 @@ public class Main extends Activity {
      * (el carro estuvo apagado) también cuenta como «encender», si StradaOS es lo que está a la vista.
      */
     
-    private boolean bootRunning;
-    private boolean reverseGearActive;
     private long screenOffAt;
-
-    private final BroadcastReceiver backcarReceiver = new BroadcastReceiver() {
-        public void onReceive(Context c, Intent i) {
-            if (i == null) return;
-            // Topway TS10 / TW senden den Status meist als boolean oder int Extra
-            boolean active = i.getBooleanExtra("status", false)
-                || i.getBooleanExtra("state", false)
-                || i.getBooleanExtra("backcar", false)
-                || i.getIntExtra("status", 0) == 1
-                || i.getIntExtra("state", 0) == 1
-                || i.getIntExtra("backcar", 0) == 1;
-            reverseGearActive = active;
-        }
-    };
-
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
             if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { 
                 screenOffAt = SystemClock.elapsedRealtime(); 
                 return; 
             }
-            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L) {
+            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
                 if (welcomeOn()) showWelcome(-1);
                 runBootApp(1500);
             }
@@ -15857,55 +15831,15 @@ public class Main extends Activity {
         }
     };
 
-    /** Prüft über Broadcast, System-Properties und Paketnamen, ob die Rückfahrkamera aktiv ist. */
-    private boolean isCameraPackage() {
-        if (reverseGearActive) return true;
-        String top = topPackage();
-        if (top != null) {
-            String p = top.toLowerCase(Locale.US);
-            if (p.contains("backcar") || p.contains("camera") || p.contains("avin") 
-                || p.contains("dvr") || p.contains("reverse") || p.contains("cam")) return true;
-        }
-        for (String sKey : new String[]{"backcar_status", "reverse_status", "tw_backcar", "backcar", "is_backcar"}) {
-            try {
-                if (android.provider.Settings.System.getInt(getContentResolver(), sKey, 0) == 1) return true;
-                if (android.provider.Settings.Global.getInt(getContentResolver(), sKey, 0) == 1) return true;
-            } catch (Throwable ignored) { }
-        }
-        try {
-            Class<?> sp = Class.forName("android.os.SystemProperties");
-            java.lang.reflect.Method get = sp.getMethod("get", String.class, String.class);
-            for (String key : new String[]{
-                "sys.backcar.status", "sys.tw.backcar", "persist.sys.backcar",
-                "tw.backcar", "sys.ts.backcar", "persist.tw.backcar", "ro.backcar.status"
-            }) {
-                String val = (String) get.invoke(null, key, "0");
-                if ("1".equals(val) || "true".equalsIgnoreCase(val)) return true;
-            }
-        } catch (Throwable ignored) { }
-        return false;
-    }
-
-    private boolean isBlockedBeforeStart() {
-        return !resumed || !hasWindowFocus() || isCameraPackage();
-    }
-
     private void runBootApp(long delay) {
-        if (bootRunning) return;
         final String comp1 = prefs.getString("boot_app", "");
         final String comp2 = prefs.getString("boot_app_2", "");
         if ((comp1.length() == 0 && comp2.length() == 0) || !prefs.getBoolean("setup_done", false)) return;
         if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);
-        bootRunning = true;
 
-        // 1. Rückkehr zu StradaOS
+        // 1. Rückkehr zu StradaOS (virtueller Home-Button + Backups)
         final Runnable returnHome = new Runnable() { public void run() {
-            if (isFinishing()) { bootRunning = false; return; }
-            if (isCameraPackage()) {
-                h.postDelayed(this, 1000);
-                return;
-            }
-            bootRunning = false;
+            if (isFinishing()) return;
             try {
                 Intent home = new Intent(Intent.ACTION_MAIN);
                 home.addCategory(Intent.CATEGORY_HOME);
@@ -15924,63 +15858,37 @@ public class Main extends Activity {
             BtBridge.log("Al encender: vuelta al inicio");
         }};
 
-        // 2. Start der zweiten App (inkl. Prüfung & Maximal-Limit von 15 Versuchen)
-        final int[] tries2 = {0};
+        // 2. Start der zweiten App (liest Wartezeit aus dem Menü)
         final Runnable startSecondOrHome = new Runnable() { public void run() {
-            final Runnable self = this;
-            if (isFinishing()) { bootRunning = false; return; }
-            if (isCameraPackage()) {
-                h.postDelayed(self, 1000);
-                return;
-            }
+            if (isFinishing()) return;
             if (comp2.length() > 0) {
                 final ComponentName cn2 = ComponentName.unflattenFromString(comp2);
                 if (cn2 != null && launchComponent(cn2)) {
-                    h.postDelayed(new Runnable() { public void run() {
-                        if (isFinishing()) { bootRunning = false; return; }
-                        if (!processRunning(cn2.getPackageName()) && ++tries2[0] < 15) {
-                            h.postDelayed(self, 1000);
-                            return;
-                        }
-                        BtBridge.log("Al encender: abriendo segunda app " + cn2.getPackageName());
-                        h.postDelayed(returnHome, prefs.getInt("boot_delay_2", 2000));
-                    }}, 800);
+                    BtBridge.log("Al encender: abriendo segunda app " + cn2.getPackageName());
+                    h.postDelayed(returnHome, prefs.getInt("boot_delay_2", 2000));
                     return;
                 }
             }
             returnHome.run();
         }};
 
-        // 3. Start der ersten App (inkl. Prüfung & Maximal-Limit von 15 Versuchen)
-        final int[] tries1 = {0};
+        // 3. Start der ersten App (liest Wartezeit aus dem Menü)
         h.postDelayed(new Runnable() { public void run() {
-            final Runnable self = this;
-            if (isFinishing()) { bootRunning = false; return; }
-            if (isBlockedBeforeStart()) {
-                h.postDelayed(self, 1000);
-                return;
-            }
+            if (isFinishing()) return;
             if (comp1.length() > 0) {
                 final ComponentName cn1 = ComponentName.unflattenFromString(comp1);
                 if (cn1 != null && launchComponent(cn1)) {
-                    h.postDelayed(new Runnable() { public void run() {
-                        if (isFinishing()) { bootRunning = false; return; }
-                        if (!processRunning(cn1.getPackageName()) && ++tries1[0] < 15) {
-                            h.postDelayed(self, 1000);
-                            return;
-                        }
-                        final boolean play = prefs.getBoolean("boot_play", false);
-                        if (play) bootPlay(cn1.getPackageName());
-                        int wait1 = prefs.getInt("boot_delay_1", 3000);
-                        if (play && wait1 < 4000) wait1 = 4000;
-                        h.postDelayed(startSecondOrHome, wait1);
-                    }}, 800);
+                    final boolean play = prefs.getBoolean("boot_play", false);
+                    if (play) bootPlay(cn1.getPackageName());
+                    int wait1 = prefs.getInt("boot_delay_1", 3000);
+                    if (play && wait1 < 4000) wait1 = 4000;
+                    h.postDelayed(startSecondOrHome, wait1);
                     return;
                 }
             }
             startSecondOrHome.run();
         }}, delay);
-    } 
+    }
 
     
     /**
