@@ -15924,22 +15924,22 @@ public class Main extends Activity {
             BtBridge.log("Al encender: vuelta al inicio");
         }};
 
-        // 2. Start der zweiten App (inkl. Prüfung, ob die TS10 sie wirklich gestartet hat)
+        // 2. Start der zweiten App (inkl. Prüfung & Maximal-Limit von 15 Versuchen)
+        final int[] tries2 = {0};
         final Runnable startSecondOrHome = new Runnable() { public void run() {
+            final Runnable self = this;
             if (isFinishing()) { bootRunning = false; return; }
             if (isCameraPackage()) {
-                h.postDelayed(this, 1000);
+                h.postDelayed(self, 1000);
                 return;
             }
             if (comp2.length() > 0) {
                 final ComponentName cn2 = ComponentName.unflattenFromString(comp2);
                 if (cn2 != null && launchComponent(cn2)) {
-                    // Nach 800ms prüfen, ob die TS10 den Start wegen Kamera verworfen hat
                     h.postDelayed(new Runnable() { public void run() {
                         if (isFinishing()) { bootRunning = false; return; }
-                        if (!processRunning(cn2.getPackageName())) {
-                            // Wurde blockiert -> erneut versuchen!
-                            startSecondOrHome.run();
+                        if (!processRunning(cn2.getPackageName()) && ++tries2[0] < 15) {
+                            h.postDelayed(self, 1000);
                             return;
                         }
                         BtBridge.log("Al encender: abriendo segunda app " + cn2.getPackageName());
@@ -15951,25 +15951,22 @@ public class Main extends Activity {
             returnHome.run();
         }};
 
-        // 3. Start der ersten App (inkl. Prüfung, ob die TS10 sie wirklich gestartet hat)
+        // 3. Start der ersten App (inkl. Prüfung & Maximal-Limit von 15 Versuchen)
+        final int[] tries1 = {0};
         h.postDelayed(new Runnable() { public void run() {
+            final Runnable self = this;
             if (isFinishing()) { bootRunning = false; return; }
             if (isBlockedBeforeStart()) {
-                h.postDelayed(this, 1000);
+                h.postDelayed(self, 1000);
                 return;
             }
             if (comp1.length() > 0) {
                 final ComponentName cn1 = ComponentName.unflattenFromString(comp1);
                 if (cn1 != null && launchComponent(cn1)) {
-                    // Nach 800ms prüfen, ob die TS10 den Start wegen Kamera verworfen hat
                     h.postDelayed(new Runnable() { public void run() {
                         if (isFinishing()) { bootRunning = false; return; }
-                        if (!processRunning(cn1.getPackageName())) {
-                            // Wurde blockiert -> in 1 Sekunde erneut versuchen!
-                            h.postDelayed(new Runnable() { public void run() {
-                                bootRunning = false;
-                                runBootApp(500);
-                            }}, 1000);
+                        if (!processRunning(cn1.getPackageName()) && ++tries1[0] < 15) {
+                            h.postDelayed(self, 1000);
                             return;
                         }
                         final boolean play = prefs.getBoolean("boot_play", false);
@@ -15983,7 +15980,7 @@ public class Main extends Activity {
             }
             startSecondOrHome.run();
         }}, delay);
-    }
+        
 
     /**
      * #60 (VishwaPrabhathiya): con la app de música recién abierta al encender, le pide reproducir. Primero la tecla
