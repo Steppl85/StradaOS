@@ -15980,8 +15980,9 @@ public class Main extends Activity {
             }
             startSecondOrHome.run();
         }}, delay);
-        
+    } 
 
+    
     /**
      * #60 (VishwaPrabhathiya): con la app de música recién abierta al encender, le pide reproducir. Primero la tecla
      * ▶ dirigida a esa app (su receptor de teclas multimedia) y, si no suena, la tecla ▶ normal (la recibe la app
