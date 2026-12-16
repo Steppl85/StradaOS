@@ -732,14 +732,9 @@ public class Main extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            immersive();
-            if (bootPending) {
-                bootPending = false;
-                runBootApp(500);
-            }
-        }
+        if (hasFocus) immersive();
     }
+
 
 
     /** Tema «Sistema»: la pantalla pasó a modo oscuro o claro (p. ej. al encender las luces): se cambia al instante. */
@@ -15820,7 +15815,7 @@ public class Main extends Activity {
      * Muchas pantallas no se apagan del todo con el carro: se duermen. Al despertar después de un buen rato
      * (el carro estuvo apagado) también cuenta como «encender», si StradaOS es lo que está a la vista.
      */
-    private boolean bootPending;
+    private boolean bootRunning;
     private long screenOffAt;
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
@@ -15838,19 +15833,16 @@ public class Main extends Activity {
 
     /** Prüft über Paketname UND Topway TS10 MCU-Properties, ob gerade der Rückwärtsgang drin ist. */
     private boolean isCameraPackage() {
-        // 1. Prüfung über Android-Paketname
         String top = topPackage();
         if (top != null) {
             String p = top.toLowerCase(Locale.US);
             if (p.contains("backcar") || p.contains("camera") || p.contains("avin") 
                 || p.contains("dvr") || p.contains("reverse") || p.contains("cam")) return true;
         }
-        // 2. Prüfung über System-Settings (Topway TS10 / TS18 / FYT)
         try {
             if (android.provider.Settings.System.getInt(getContentResolver(), "backcar_status", 0) == 1) return true;
             if (android.provider.Settings.System.getInt(getContentResolver(), "reverse_status", 0) == 1) return true;
         } catch (Throwable ignored) { }
-        // 3. Prüfung über Topway TS10 System-Properties
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
             java.lang.reflect.Method get = sp.getMethod("get", String.class, String.class);
@@ -15868,20 +15860,21 @@ public class Main extends Activity {
     }
 
     private void runBootApp(long delay) {
+        if (bootRunning) return; // Verhindert doppelte Starts / Dauerschleifen
         final String comp1 = prefs.getString("boot_app", "");
         final String comp2 = prefs.getString("boot_app_2", "");
         if ((comp1.length() == 0 && comp2.length() == 0) || !prefs.getBoolean("setup_done", false)) return;
         if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);
-        bootPending = true;
+        bootRunning = true;
 
         // 1. Rückkehr zu StradaOS (wartet nur, falls zwischendurch die Kamera-App aufgeht)
         final Runnable returnHome = new Runnable() { public void run() {
-            if (isFinishing()) return;
+            if (isFinishing()) { bootRunning = false; return; }
             if (isCameraPackage()) {
                 h.postDelayed(this, 1000);
                 return;
             }
-            bootPending = false;
+            bootRunning = false; // Sequenz sauber beendet
             try {
                 Intent home = new Intent(Intent.ACTION_MAIN);
                 home.addCategory(Intent.CATEGORY_HOME);
@@ -15902,7 +15895,7 @@ public class Main extends Activity {
 
         // 2. Start der zweiten App
         final Runnable startSecondOrHome = new Runnable() { public void run() {
-            if (isFinishing()) return;
+            if (isFinishing()) { bootRunning = false; return; }
             if (isCameraPackage()) {
                 h.postDelayed(this, 1000);
                 return;
@@ -15918,14 +15911,13 @@ public class Main extends Activity {
             returnHome.run();
         }};
 
-        // 3. Start der ersten App (wartet, solange die Rückfahrkamera beim Start aktiv ist)
+        // 3. Start der ersten App (wartet im 1-Sekunden-Takt, solange die Kamera beim Start aktiv ist)
         h.postDelayed(new Runnable() { public void run() {
-            if (isFinishing()) return;
+            if (isFinishing()) { bootRunning = false; return; }
             if (isBlockedBeforeStart()) {
-                h.postDelayed(this, 1000);
+                h.postDelayed(this, 1000); // Wartet geduldig bis Rückwärtsgang raus ist
                 return;
             }
-            bootPending = false;
             if (comp1.length() > 0) {
                 final ComponentName cn1 = ComponentName.unflattenFromString(comp1);
                 if (cn1 != null && launchComponent(cn1)) {
