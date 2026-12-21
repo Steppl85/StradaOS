@@ -514,6 +514,8 @@ public class Main extends Activity {
         super.onDestroy();
     }
 
+    private long pausedAt;
+    
     @Override
     protected void onResume() {
         super.onResume();
