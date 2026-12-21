@@ -15815,6 +15815,7 @@ public class Main extends Activity {
      * Muchas pantallas no se apagan del todo con el carro: se duermen. Al despertar después de un buen rato
      * (el carro estuvo apagado) también cuenta como «encender», si StradaOS es lo que está a la vista.
      */
+
     
     private long screenOffAt;
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
