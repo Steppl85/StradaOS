@@ -15823,13 +15823,16 @@ public class Main extends Activity {
                 screenOffAt = SystemClock.elapsedRealtime(); 
                 return; 
             }
-            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
+            // Startet den Autostart-Ablauf nach mindestens 2 Minuten (120000 ms) Standby,
+            // auch wenn beim Aufwachen noch eine andere App im Vordergrund liegt
+            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 120000L) {
                 if (welcomeOn()) showWelcome(-1);
                 runBootApp(1500);
             }
             screenOffAt = 0;
         }
     };
+
 
     private void runBootApp(long delay) {
         final String comp1 = prefs.getString("boot_app", "");
