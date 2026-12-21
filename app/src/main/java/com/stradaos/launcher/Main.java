@@ -514,27 +514,18 @@ public class Main extends Activity {
         super.onDestroy();
     }
 
-    private long pausedAt;
-    
-    @Override
-    protected void onResume() {
+        @Override
+        protected void onResume() {
         super.onResume();
-        if (pausedAt > 0 && SystemClock.elapsedRealtime() - pausedAt > 120000L) {
-            String comp1 = prefs.getString("boot_app", "");
-            String comp2 = prefs.getString("boot_app_2", "");
-            ComponentName cn1 = comp1.length() > 0 ? ComponentName.unflattenFromString(comp1) : null;
-            ComponentName cn2 = comp2.length() > 0 ? ComponentName.unflattenFromString(comp2) : null;
-
-            boolean app1Dead = cn1 != null && !processRunning(cn1.getPackageName());
-            boolean app2Dead = cn2 != null && !processRunning(cn2.getPackageName());
-
-            // Startet nur dann neu, wenn StradaOS > 2 Min weg war UND mindestens eine Autostart-App beendet wurde
-            if (app1Dead || app2Dead) {
-                if (welcomeOn()) showWelcome(-1);
-                runBootApp(1500);
-            }
+        long now = SystemClock.elapsedRealtime();
+        boolean wokeFromSleep = (screenOffAt > 0 && now - screenOffAt > 120000L)
+                             || (NotifArt.guardAt > 0 && now - NotifArt.guardAt < 5000L);
+        if (wokeFromSleep) {
+            screenOffAt = 0;
+            NotifArt.guardAt = 0;
+            if (welcomeOn()) showWelcome(-1);
+            runBootApp(1500);
         }
-        pausedAt = 0;
         if (Trial.theme(this) != null) { h.removeCallbacks(trialTick); h.post(trialTick); }   // 2.51
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
@@ -735,7 +726,6 @@ public class Main extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        pausedAt = SystemClock.elapsedRealtime();
         resumed = false;
         front = false;
         if (videoCard != null) videoCard.onPause();
@@ -15839,15 +15829,17 @@ public class Main extends Activity {
     private long screenOffAt;
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { screenOffAt = SystemClock.elapsedRealtime(); return; }
-            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { 
+                screenOffAt = SystemClock.elapsedRealtime(); 
+                return; 
+            }
+            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 120000L && hasWindowFocus()) {
+                screenOffAt = 0;
                 if (welcomeOn()) showWelcome(-1);
                 runBootApp(1500);
             }
-            screenOffAt = 0;
         }
     };
-
 
 
     private void runBootApp(long delay) {
