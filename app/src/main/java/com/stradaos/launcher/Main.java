@@ -15817,9 +15817,11 @@ public class Main extends Activity {
     private void maybeBootApp() {
         if (bootAppDone) return;
         bootAppDone = true;
-        if (SystemClock.elapsedRealtime() > 4 * 60000L) return;
+        // Die 4-Minuten-Sperre (SystemClock.elapsedRealtime() > 4 * 60000L) wurde entfernt,
+        // damit der Autostart auch dann läuft, wenn StradaOS nach einem langen Sleep-Mode neu gestartet wird!
         runBootApp(2000);
     }
+
 
     /**
      * Muchas pantallas no se apagan del todo con el carro: se duermen. Al despertar después de un buen rato
