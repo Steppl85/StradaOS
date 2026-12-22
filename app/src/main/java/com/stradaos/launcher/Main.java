@@ -519,13 +519,6 @@ public class Main extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        long rtcNow = System.currentTimeMillis();
-        // Greift nur nach echtem Deep-Sleep (wenn die Systemuhr > 2 Min weitergelaufen ist, während die CPU eingefroren war)
-        if (lastAliveRtc > 0 && rtcNow - lastAliveRtc > 120000L) {
-            if (welcomeOn()) showWelcome(-1);
-            runBootApp(1500);
-        }
-        lastAliveRtc = rtcNow;
         if (Trial.theme(this) != null) { h.removeCallbacks(trialTick); h.post(trialTick); }   // 2.51
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
@@ -734,7 +727,7 @@ public class Main extends Activity {
         h.removeCallbacks(idleRun);
         h.removeCallbacks(gpsStopRun);
         h.postDelayed(gpsStopRun, 4000);   // 2.47.2: no se apaga al instante (ver startGps)
-        h.removeCallbacks(ticker);
+        // h.removeCallbacks(ticker); // <-- Auskommentieren, damit der Sleep-Check auch greift, wenn eine andere App offen war!
         h.removeCallbacks(progressTick);
     }
 
@@ -1560,7 +1553,14 @@ public class Main extends Activity {
 
     private final Runnable ticker = new Runnable() {
         public void run() {
+            long rtcNow = System.currentTimeMillis();
+             if (lastAliveRtc > 0 && rtcNow - lastAliveRtc > 120000L) {
+                 lastAliveRtc = rtcNow;
+                 if (welcomeOn()) showWelcome(-1);
+                 runBootApp(1500);
+            }
             lastAliveRtc = System.currentTimeMillis();
+            
             if (lastFix > 0 && SystemClock.elapsedRealtime() - lastFix > 6000) setGps(false, 0);
             else if (lastFix == 0) setGps(false, 0);
             if (++usbTick % 5 == 0) guardUsb();
