@@ -514,18 +514,18 @@ public class Main extends Activity {
         super.onDestroy();
     }
 
-        @Override
-        protected void onResume() {
+    private long lastAliveRtc;
+
+    @Override
+    protected void onResume() {
         super.onResume();
-        long now = SystemClock.elapsedRealtime();
-        boolean wokeFromSleep = (screenOffAt > 0 && now - screenOffAt > 120000L)
-                             || (NotifArt.guardAt > 0 && now - NotifArt.guardAt < 5000L);
-        if (wokeFromSleep) {
-            screenOffAt = 0;
-            NotifArt.guardAt = 0;
+        long rtcNow = System.currentTimeMillis();
+        // Greift nur nach echtem Deep-Sleep (wenn die Systemuhr > 2 Min weitergelaufen ist, während die CPU eingefroren war)
+        if (lastAliveRtc > 0 && rtcNow - lastAliveRtc > 120000L) {
             if (welcomeOn()) showWelcome(-1);
             runBootApp(1500);
         }
+        lastAliveRtc = rtcNow;
         if (Trial.theme(this) != null) { h.removeCallbacks(trialTick); h.post(trialTick); }   // 2.51
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
@@ -1560,6 +1560,7 @@ public class Main extends Activity {
 
     private final Runnable ticker = new Runnable() {
         public void run() {
+            lastAliveRtc = System.currentTimeMillis();
             if (lastFix > 0 && SystemClock.elapsedRealtime() - lastFix > 6000) setGps(false, 0);
             else if (lastFix == 0) setGps(false, 0);
             if (++usbTick % 5 == 0) guardUsb();
@@ -15829,17 +15830,15 @@ public class Main extends Activity {
     private long screenOffAt;
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { 
-                screenOffAt = SystemClock.elapsedRealtime(); 
-                return; 
-            }
-            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 120000L && hasWindowFocus()) {
-                screenOffAt = 0;
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { screenOffAt = SystemClock.elapsedRealtime(); return; }
+            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
                 if (welcomeOn()) showWelcome(-1);
                 runBootApp(1500);
             }
+            screenOffAt = 0;
         }
     };
+
 
 
     private void runBootApp(long delay) {
