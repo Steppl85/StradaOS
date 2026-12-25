@@ -318,11 +318,6 @@ public class Main extends Activity {
         } catch (Throwable e) { hcn = null; }
         clwBt = BtBridge.available(this);
         prefs.registerOnSharedPreferenceChangeListener(backupWatch);
-        try {
-            IntentFilter sf = new IntentFilter(Intent.ACTION_SCREEN_OFF);
-            sf.addAction(Intent.ACTION_SCREEN_ON);
-            registerReceiver(screenReceiver, sf);
-        } catch (Throwable ignored) { }
         maybeWelcomeAtBoot();
         maybeBootApp();
         bt.onPhoneStarted = new Runnable() { public void run() { onPhoneStartedBt(); } };
@@ -494,7 +489,6 @@ public class Main extends Activity {
         }}, "StradaObsOff").start();
         h.removeCallbacks(themeRecheck);
         stopFyt();
-        try { unregisterReceiver(screenReceiver); } catch (Throwable ignored) { }
         try { prefs.unregisterOnSharedPreferenceChangeListener(backupWatch); } catch (Throwable ignored) { }
         try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) { }
         try { unregisterReceiver(timeReceiver); } catch (Exception ignored) { }
@@ -15832,25 +15826,16 @@ public class Main extends Activity {
     private void maybeBootApp() {
         if (bootAppDone) return;
         bootAppDone = true;
-        long coldDelay = prefs.getInt("boot_cold_delay", 2000);
-        runBootApp(coldDelay);
+        // Unter 3 Min. seit Systemstart = echter Kaltstart
+        // Über 3 Min. seit Systemstart = Aufwachen nach dem MCU-Sleep (Apps wurden beendet)
+        boolean isWakeFromSleep = SystemClock.elapsedRealtime() > 3 * 60000L;
+        long delay = isWakeFromSleep 
+                ? prefs.getInt("boot_wake_delay", 5000) 
+                : prefs.getInt("boot_cold_delay", 2000);
+        if (isWakeFromSleep && welcomeOn()) showWelcome(-1);
+        runBootApp(delay);
     }
 
-    private long screenOffAt;
-    private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
-        public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { 
-                screenOffAt = SystemClock.elapsedRealtime(); 
-                return; 
-            }
-            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L) {
-                if (welcomeOn()) showWelcome(-1);
-                long wakeDelay = prefs.getInt("boot_wake_delay", 5000);
-                runBootApp(wakeDelay);
-            }
-            screenOffAt = 0;
-        }
-    };
 
 
 
