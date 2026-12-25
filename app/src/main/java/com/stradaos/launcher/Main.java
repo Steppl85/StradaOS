@@ -169,18 +169,18 @@ public class Main extends Activity {
     private boolean askedPerms;
     static final int SDK = android.os.Build.VERSION.SDK_INT;
     private PlayerArt playerArt;
-    // estado de la pista
-    private String curTitle, curArtist, curSource;
-    private Bitmap curArt;
+        // estado de la pista
+    private static String curTitle, curArtist, curSource;
+    private static Bitmap curArt;
     /** Canción cuya carátula de internet ya se pidió (clave de CoverFetch): no se pide dos veces. */
-    private String coverAsked;
+    private static String coverAsked;
     /**
      * Carátula de internet y su canción. Va aparte de curArt: algunas fuentes (ZLink por MediaSession) mandan «sin
      * carátula» en cada aviso de tiempo o de play/pausa y borrarían la de internet a cada segundo.
      */
-    private String coverKey;
-    private Bitmap coverArt;
-    private long durMs = -1, posBaseMs = 0, posBaseAt = 0;
+    private static String coverKey;
+    private static Bitmap coverArt;
+    private static long durMs = -1, posBaseMs = 0, posBaseAt = 0;
     // para el diagnóstico del reproductor: de dónde salió el tiempo y el último que mandó Bluetooth
     private String posSrc = "—";
     private long btPosMs = -1, btPosAt;
