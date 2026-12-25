@@ -320,6 +320,13 @@ public class Main extends Activity {
         prefs.registerOnSharedPreferenceChangeListener(backupWatch);
         maybeWelcomeAtBoot();
         maybeBootApp();
+        // Choiceway / Ainavi H5 Overlay-Dienst (Lautstärke-Pop-up) beim Starten wecken
+        try {
+            Intent uiSvc = new Intent();
+            uiSvc.setComponent(new ComponentName("com.szchoiceway.ui", "com.szchoiceway.ui.service.UiService"));
+            startService(uiSvc);
+        } catch (Throwable ignored) { }
+
         bt.onPhoneStarted = new Runnable() { public void run() { onPhoneStartedBt(); } };
         bt.onLost = new Runnable() { public void run() { btRouted = false; } };
         h.postDelayed(btTicker, 3000);
