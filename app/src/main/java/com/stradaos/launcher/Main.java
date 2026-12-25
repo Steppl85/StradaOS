@@ -4675,9 +4675,8 @@ public class Main extends Activity {
         float lk = isz == 3 ? 1.2f : isz >= 4 ? 1.35f : 1f;
         final float lblSize = (sideDock ? 10 : compactDock ? 12 : 13) * lk, lblPad = sideDock ? 2 : compactDock ? 2 : 8;
         final float lblH = dockLabels ? lblSize * FONT * 1.3f + lblPad : 0;
-        final float railTop = sideDock ? rowY : 12;
         final float railH = boardH - railTop - 12;
-                final float railTop = sideDock ? rowY : 12;
+        final float railTop = sideDock ? rowY : 12;
         final float railH = boardH - railTop - 12;
         final float railX = railLeft ? 16 : 1016 + ex, step0 = railH / (float) n;
         float cs0 = (sideDock ? (dockLabels ? 40 : 48) : compactDock ? 50 : 64) * ik;
