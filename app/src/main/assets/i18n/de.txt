@@ -2397,5 +2397,9 @@ Tiempo antes de volver a StradaOS	Zeit bis zur Rückkehr zu StradaOS
 Le pide a la 1.ª app que empiece a sonar	Fordert die 1. App auf, direkt mit der Wiedergabe zu starten
 Bienvenida	Begrüßung
 Animación con el logo y saludo al arrancar (unos 7 s). Tócala para saltarla	Animation mit Logo und Gruß beim Start (ca. 7 s). Tippen zum Überspringen
+Mostrar barra superior	Obere Leiste anzeigen
+Hora, fecha, clima e íconos arriba (si la ocultas, el clima pasa al mapa)	Uhrzeit, Datum, Wetter und Symbole oben (wenn aus, erscheint das Wetter auf der Karte)
+Ajustes de StradaOS	StradaOS-Einstellungen
+
 
 
