@@ -205,7 +205,9 @@ public class Main extends Activity {
         if (Canal.PLAY) Store.init(this);
         Guard.startWatchdog();
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        if (prefs != null && prefs.getBoolean("hide_navbar", false)) {
+            getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        }
         getWindow().setBackgroundDrawable(new ColorDrawable(BG));
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         I18n.init(this, prefs);
@@ -1461,19 +1463,21 @@ public class Main extends Activity {
 
     private void immersive() {
         if (noImmersive) return;
-        // 2.21.1 (PR #26 de wsx79): «Ocultar la barra del sistema» esconde también la barra de navegación (abajo o
-        // al costado, como la del Ottocast P3), igual que Waze a pantalla completa; deslizando desde el borde vuelve
-        // un momento. Solo desde Android 4.4: antes no existe el modo inmersivo y la barra volvería encima al tocar.
-        int nav = SDK >= 19 && prefs != null && prefs.getBoolean("hide_navbar", false)
-                ? View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : 0;
+        boolean hide = SDK >= 19 && prefs != null && prefs.getBoolean("hide_navbar", false);
+        int flags = hide
+                ? (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+
+                   | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                   | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | 0x00001000 /* IMMERSIVE_STICKY */)
+                : View.SYSTEM_UI_FLAG_VISIBLE;
         try {
-            getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_FULLSCREEN | nav | 0x00001000 /* IMMERSIVE_STICKY, API 19 */);
+            if (hide) getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            getWindow().getDecorView().setSystemUiVisibility(flags);
         } catch (Exception ignored) { }
-        // Android 11+: la barra de navegación y la barra de tareas se esconden (o vuelven) con el método nuevo
-        if (SDK >= 30) try { Bars.navigation(getWindow(), nav != 0); } catch (Throwable ignored) { }
+        if (SDK >= 30) try { Bars.navigation(getWindow(), hide); } catch (Throwable ignored) { }
     }
+
 
     /**
      * Corrección del velocímetro (2.21.1, PR #26 de wsx79): «+3» o «-2» en la unidad que se muestra, «+5%» en
