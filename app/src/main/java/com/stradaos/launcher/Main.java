@@ -514,7 +514,6 @@ public class Main extends Activity {
         super.onDestroy();
     }
 
-    private long lastAliveRtc;
 
     @Override
     protected void onResume() {
@@ -727,7 +726,7 @@ public class Main extends Activity {
         h.removeCallbacks(idleRun);
         h.removeCallbacks(gpsStopRun);
         h.postDelayed(gpsStopRun, 4000);   // 2.47.2: no se apaga al instante (ver startGps)
-        // h.removeCallbacks(ticker); // <-- Auskommentieren, damit der Sleep-Check auch greift, wenn eine andere App offen war!
+        h.removeCallbacks(ticker);
         h.removeCallbacks(progressTick);
     }
 
@@ -1561,9 +1560,6 @@ public class Main extends Activity {
             }
             lastAliveRtc = System.currentTimeMillis();
             
-            if (lastFix > 0 && SystemClock.elapsedRealtime() - lastFix > 6000) setGps(false, 0);
-            else if (lastFix == 0) setGps(false, 0);
-            if (++usbTick % 5 == 0) guardUsb();
             if (bt != null && bt.isConnected() && (++btPoll % 3 == 0 || curTitle == null)) bt.refresh();
             // Android 5+: suena música sin canción y sin permiso → el reproductor lo dice (y se quita solo)
             if (trackTv != null && curTitle == null && curArtist == null && wantsNotifAccess() != notifHint) renderTrack();
@@ -13327,13 +13323,14 @@ public class Main extends Activity {
 
     // 2.20: Ajustes reordenados (Andrés): cada opción en el apartado donde uno la busca
     static final String[] CAT_NAMES = {"Volver al inicio", "Tu vehículo", "Mantenimientos", "Pantalla de inicio", "Barra de apps", "Apariencia",
-        "Conexión", "Mapa y clima", "Música", "Sistema", "Acerca de", "Personalización"};
-    static final String[] CAT_ICONS = {"arrow_back", "directions_car", "car_repair", "dehaze", "apps", "palette", "usb", "map", "music_note", "tune", "info", "star"};
+    "Conexión", "Mapa y clima", "Música", "Sistema", "Acerca de", "Personalización", "Autostart"};
+    static final String[] CAT_ICONS = {"arrow_back", "directions_car", "car_repair", "dehaze", "apps", "palette", "usb", "map", "music_note", "tune", "info", "star", "restart_alt"};
     static final int C_VEHICLE = 1, C_MAINT = 2, C_HOME = 3, C_DOCK = 4, C_LOOK = 5, C_CONN = 6, C_MAP = 7, C_MUSIC = 8, C_SYS = 9, C_ABOUT = 10,
-        C_STYLE = 11;
+    C_STYLE = 11, C_AUTOSTART = 12;
     /** Orden en pantalla (los números de categoría no cambian: los usan los ganchos de prueba «ajustes:N»). */
     // 2.42 (Bloque 28): en tres grupos: Pantalla · Tu carro · StradaOS
-    static final int[] CAT_ORDER = {0, C_STYLE, C_LOOK, C_HOME, C_DOCK, C_VEHICLE, C_MAINT, C_MAP, C_MUSIC, C_CONN, C_SYS, C_ABOUT};
+    static final int[] CAT_ORDER = {0, C_STYLE, C_LOOK, C_HOME, C_DOCK, C_VEHICLE, C_MAINT, C_MAP, C_MUSIC, C_SYS, C_AUTOSTART, C_ABOUT};
+
     /** Título del grupo que empieza en esta categoría (barra lateral de Ajustes), o null. */
     static String catGroup(int c) { return c == C_STYLE ? "Pantalla" : c == C_VEHICLE ? "Tu carro" : c == C_SYS ? "StradaOS" : null; }
 
@@ -13486,6 +13483,7 @@ public class Main extends Activity {
             case C_MAP: catMapWeather(body); break;
             case C_MUSIC: catMusic(body); break;
             case C_SYS: catSystem(body); break;
+            case C_AUTOSTART: catAutostart(body); break;
             case C_ABOUT: catAbout(body); break;
             case C_STYLE: catStyle(body); break;
         }
@@ -15817,29 +15815,26 @@ public class Main extends Activity {
     private void maybeBootApp() {
         if (bootAppDone) return;
         bootAppDone = true;
-        // Die 4-Minuten-Sperre (SystemClock.elapsedRealtime() > 4 * 60000L) wurde entfernt,
-        // damit der Autostart auch dann läuft, wenn StradaOS nach einem langen Sleep-Mode neu gestartet wird!
-        runBootApp(2000);
+        long coldDelay = prefs.getInt("boot_cold_delay", 2000);
+        runBootApp(coldDelay);
     }
 
-
-    /**
-     * Muchas pantallas no se apagan del todo con el carro: se duermen. Al despertar después de un buen rato
-     * (el carro estuvo apagado) también cuenta como «encender», si StradaOS es lo que está a la vista.
-     */
-
-    
     private long screenOffAt;
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { screenOffAt = SystemClock.elapsedRealtime(); return; }
-            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { 
+                screenOffAt = SystemClock.elapsedRealtime(); 
+                return; 
+            }
+            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L) {
                 if (welcomeOn()) showWelcome(-1);
-                runBootApp(1500);
+                long wakeDelay = prefs.getInt("boot_wake_delay", 5000);
+                runBootApp(wakeDelay);
             }
             screenOffAt = 0;
         }
     };
+
 
 
 
