@@ -198,6 +198,8 @@ public class Main extends Activity {
 
     // ───────────────────────── ciclo de vida ─────────────────────────
 
+    private static boolean factoryWoken;
+    
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -319,6 +321,30 @@ public class Main extends Activity {
         clwBt = BtBridge.available(this);
         prefs.registerOnSharedPreferenceChangeListener(backupWatch);
         maybeWelcomeAtBoot();
+        
+        prefs.registerOnSharedPreferenceChangeListener(backupWatch);
+        maybeWelcomeAtBoot();
+        if (!factoryWoken) {
+            factoryWoken = true;
+            try {
+                List<ResolveInfo> homes = otherHomes();
+                if (!homes.isEmpty()) {
+                    Intent hi = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+                    hi.setComponent(new ComponentName(homes.get(0).activityInfo.packageName, homes.get(0).activityInfo.name));
+                    hi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                    startActivity(hi);
+                    h.postDelayed(new Runnable() { public void run() {
+                        try {
+                            Intent back = new Intent(Main.this, Main.class);
+                            back.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                            startActivity(back);
+                            overridePendingTransition(0, 0);
+                        } catch (Throwable ignored) { }
+                    }}, 300);
+                }
+            } catch (Throwable ignored) { }
+        }
+        
         maybeBootApp();
         
         bt.onPhoneStarted = new Runnable() { public void run() { onPhoneStartedBt(); } };
