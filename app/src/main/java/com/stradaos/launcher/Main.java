@@ -1455,6 +1455,14 @@ public class Main extends Activity {
     private int stormCount;
     private boolean noImmersive;
 
+    /** Liest die echte Höhe der oberen System-/Navigationsleiste aus (in virtuellen Einheiten). */
+    private float topBarInset() {
+        if (prefs != null && prefs.getBoolean("hide_navbar", false)) return 0;
+        int resId = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        int px = resId > 0 ? getResources().getDimensionPixelSize(resId) : 0;
+        return px > 0 && s > 0 ? (px / s) : 28;
+    }
+
     private void immersive() {
         if (noImmersive) return;
         boolean hide = SDK >= 19 && prefs != null && prefs.getBoolean("hide_navbar", false);
@@ -1463,10 +1471,20 @@ public class Main extends Activity {
 
                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | 0x00001000 /* IMMERSIVE_STICKY */)
-                : View.SYSTEM_UI_FLAG_VISIBLE;
+                : (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                   | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         try {
-            if (hide) getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (hide) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                if (SDK >= 21) {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+                    getWindow().setStatusBarColor(Color.TRANSPARENT);
+                    getWindow().setNavigationBarColor(Color.TRANSPARENT);
+                }
+            }
             getWindow().getDecorView().setSystemUiVisibility(flags);
         } catch (Exception ignored) { }
         if (SDK >= 30) try { Bars.navigation(getWindow(), hide); } catch (Throwable ignored) { }
@@ -1678,12 +1696,15 @@ public class Main extends Activity {
         uiS = Math.min(W / 1024f, H / 600f);
         boardH = dh;
         ox = sideDock && railLeft ? RAIL + 8 : 0;   // la barra lateral, por defecto del lado del reproductor (el del conductor)
-        // compacta (2.17, Druids07): más baja que antes (500), con menos espacio arriba y abajo
+        boolean showTop = prefs.getBoolean("show_top_bar", true);
+        float navOffset = topBarInset();
+        float topY = showTop ? (64 + navOffset) : (16 + navOffset);
         dockTop = sideDock ? dh : noDock ? 600 : compactDock ? 512 : 456;
-        cardH = sideDock ? dh - 80 : dockTop - 76;
-        mapY = rowY = 64;
+        cardH = sideDock ? dh - topY - 16 : dockTop - topY - 12;
+        mapY = rowY = topY;
         mapH = cardH;
         insL = insR = 0;
+
         }
         if (vertical) dh = boardH;
         if (premium) premiumMetrics(); else layoutColumns();
@@ -1723,12 +1744,14 @@ public class Main extends Activity {
         if (liveMap != null) { liveMap.clearHoleFocus(); liveMap.clearBottomBlock(); }
         if (premium) buildPremium();
         else {
-            buildTop();
+            if (prefs.getBoolean("show_top_bar", true)) buildTop();
+            else { timeTv = null; dateTv = null; greetTv = null; weatherBox = null; wifiIc = null; btIc = null; cellBarsView = null; }
             buildCarCard();
             buildAaCard();
             buildAudioCard();
             if (!noDock) buildDock();
         }
+
         if (!showMap) updateNavHud();
         // vertical con solo la tarjeta del vehículo: flota encima del mapa
         if (!premium && vertical && showCar && !showPlayer && carCard != null) carCard.bringToFront();
@@ -1867,6 +1890,7 @@ public class Main extends Activity {
     }
 
     private void buildTop() {
+        float ty = topBarInset();
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setBaselineAligned(true);
@@ -1915,7 +1939,8 @@ public class Main extends Activity {
         pill.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openNavMenu(); } });
         topNavPill = pill;
         row.addView(pill, plp);
-        placeWrap(board, row, ox + 24, 10);
+        placeWrap(board, row, ox + 24, 10 + ty);
+
 
         LinearLayout right = new LinearLayout(this);
         right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
@@ -1964,20 +1989,17 @@ public class Main extends Activity {
         right.addView(greetTv);
         // sin la tarjeta del vehículo, la velocidad y el aceite ocupan la barra de arriba: el saludo se oculta
         if (!showCar || vertical) greetTv.setVisibility(View.GONE);
-        place(board, right, ox + 400 + ex - (noDock ? 50 : 0), 14, 552, 32);
-        // #81 (shaharyarz): la fecha y la velocidad van alineadas por la base del texto de la hora; el clima y el saludo
-        // iban centrados en su caja y quedaban ~6 px más altos. Se bajan a la misma línea (con la métrica real de la
-        // fuente, así cuadra también con los textos más grandes). Wi-Fi, Bluetooth y el engranaje no se mueven.
-        float leftBase = 10 * s - timeTv.getPaint().getFontMetrics().ascent;
-        alignToBase(weatherBox, weatherTv, 20 * s, 14 * s, 32 * s, leftBase);
-        alignToBase(greetTv, greetTv, 0, 14 * s, 32 * s, leftBase);
+        place(board, right, ox + 400 + ex - (noDock ? 50 : 0), 14 + ty, 552, 32);
+        float leftBase = (10 + ty) * s - timeTv.getPaint().getFontMetrics().ascent;
+        alignToBase(weatherBox, weatherTv, 20 * s, (14 + ty) * s, 32 * s, leftBase);
+        alignToBase(greetTv, greetTv, 0, (14 + ty) * s, 32 * s, leftBase);
         if (noDock) {
             View appsBtn = circleIcon("apps", 40, 22, CIRCLE);
-            place(board, appsBtn, ox + 914 + ex, 12, 40, 40);
+            place(board, appsBtn, ox + 914 + ex, 12 + ty, 40, 40);
             appsBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openDrawer(); } });
         }
         View gear = circleIcon("settings", 40, 22, CIRCLE);
-        place(board, gear, ox + 964 + ex, 12, 40, 40);
+        place(board, gear, ox + 964 + ex, 12 + ty, 40, 40);
         gear.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { openSettings(); }
         });
@@ -3553,6 +3575,36 @@ public class Main extends Activity {
         // Mirage Glass: la ventana es angosta; arriba solo «Ir a…» (con la navegación integrada) y sin la etiqueta del GPS
         if (premium && Prem.mirage()) { tag.setVisibility(View.GONE); ((LinearLayout.LayoutParams) goBtn.getLayoutParams()).leftMargin = 0; }
         placeWrap(card, topRow, premium && Prem.mirage() ? 10 : 16, premium && Prem.mirage() ? 10 : 16);
+        if (!premium && !prefs.getBoolean("show_top_bar", true)) {
+            if (prefs.getBoolean("weather_on", true)) {
+                weatherBox = new LinearLayout(this);
+                weatherBox.setGravity(Gravity.CENTER_VERTICAL);
+                weatherBox.setBackground(round((CARD & 0x00FFFFFF) | 0xE0000000, 12));
+                weatherBox.setPadding((int) (10 * s), (int) (7 * s), (int) (12 * s), (int) (7 * s));
+                weatherIc = icon("cloud", 18);
+                weatherBox.addView(weatherIc, new LinearLayout.LayoutParams((int) (18 * s), (int) (18 * s)));
+                weatherTv = tv("", 13, TEXT, true);
+                weatherTv.setPadding((int) (6 * s), 0, 0, 0);
+                weatherBox.addView(weatherTv);
+                weatherCityTv = tv("", 11, MUTED, false);
+                weatherCityTv.setVisibility(View.GONE);
+                weatherBox.addView(weatherCityTv);
+                weatherBox.setVisibility(View.GONE);
+                weatherBox.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { showWeatherDetail(); }
+                });
+                FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+                wlp.topMargin = (int) (16 * s);
+                wlp.rightMargin = (int) (16 * s);
+                card.addView(weatherBox, wlp);
+            } else if (noDock) {
+                View mapGear = circleIcon("settings", 38, 20, (CARD & 0x00FFFFFF) | 0xE0000000);
+                place(card, mapGear, mapW - 50, 12, 38, 38);
+                mapGear.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { openSettings(); }
+                });
+            }
+        }
         }
 
         LinearLayout hud = new LinearLayout(this);
@@ -4477,7 +4529,7 @@ public class Main extends Activity {
         {"carplay", "CarPlay", "phone_iphone"}, {"web", "Navegador web", "public"}, {"files", "Archivos", "folder"},
         {"nav_home", "Ir a Casa", "location_on"}, {"nav_work", "Ir a Trabajo", "directions_car"},
         {"obd", "Vehículo (OBD-II)", "car_repair"}, {"phone", "Celular", "phone_android"},
-        {"settings", "Ajustes", "settings"}, {"apps", "Apps", "apps"},
+        {"settings", "Ajustes", "settings"}, {"strada_settings", "Ajustes de StradaOS", "tune"}, {"apps", "Apps", "apps"},
     };
 
     /** Función de fábrica del botón i según la cantidad de botones: «Apps» siempre al final (2.19). Con 7, lo de siempre. */
@@ -10135,6 +10187,7 @@ public class Main extends Activity {
         else if ("cam".equals(id)) openSlot(2);
         else if ("files".equals(id)) openSlot(3);
         else if ("settings".equals(id)) openSlot(4);
+        else if ("strada_settings".equals(id)) openSettings();
         else if ("web".equals(id)) openBrowser();
         else if ("music".equals(id)) openMusicApp();
         else if ("nav".equals(id)) openNavApp();
@@ -13281,19 +13334,19 @@ public class Main extends Activity {
 
     private void maybeWeather() {
         if (!prefs.getBoolean("weather_on", true) || Double.isNaN(wLat)) { showWeather(); return; }
-        if (SystemClock.elapsedRealtime() - weatherAt < 30 * 60 * 1000L && weatherNow != null) return;
+        if (SystemClock.elapsedRealtime() - weatherAt < 10 * 60 * 1000L && weatherNow != null) return;
         weatherAt = SystemClock.elapsedRealtime();
         Weather.fetch(this, wLat, wLon, new Weather.Listener() {
             public void onWeather(final Weather.Now n, String err) {
                 h.post(new Runnable() { public void run() {
                     if (n != null) weatherNow = n;
-                    // sin datos, o con el pronóstico guardado (#46): reintenta en 5 min para traer el de internet
-                    if (n == null || n.cachedAt > 0) weatherAt = SystemClock.elapsedRealtime() - 25 * 60 * 1000L;
+                    if (n == null || n.cachedAt > 0) weatherAt = SystemClock.elapsedRealtime() - 5 * 60 * 1000L;
                     showWeather();
                 }});
             }
         });
     }
+
 
     private void refreshWeatherNow() { weatherAt = 0; weatherNow = null; maybeWeather(); }
 
@@ -14443,6 +14496,11 @@ public class Main extends Activity {
                     prefs.edit().putBoolean("speedo_rpm", i == 1).apply(); rebuild();
                 }});
         LinearLayout top = section(body, "Barra de arriba");
+        toggle(top, "Mostrar barra superior", "Hora, fecha, clima e íconos arriba (si la ocultas, el clima pasa al mapa)",
+            prefs.getBoolean("show_top_bar", true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("show_top_bar", i == 1).apply(); rebuild(); showSettings(settingsCat);
+            }});
+
         toggle(top, "Íconos de Wi-Fi y Bluetooth", "Arriba, junto al clima. Toca para encender o apagar; déjalo presionado para abrir sus ajustes",
             prefs.getBoolean("status_icons", true), new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("status_icons", i == 1).apply(); rebuild();
