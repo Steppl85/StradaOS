@@ -17095,10 +17095,11 @@ public class Main extends Activity {
         drawer.setBackgroundColor((BG & 0x00FFFFFF) | 0xF5000000);
         drawer.setClickable(true);
 
+        float dTop = topBarInset();
         TextView title = tv("Aplicaciones  ·  Android " + android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ")", 18, TEXT, true);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(-2, -2);
         tlp.leftMargin = (int) (28 * s);
-        tlp.topMargin = (int) (20 * s);
+        tlp.topMargin = (int) ((20 + dTop) * s);
         drawer.addView(title, tlp);
 
         // Apps ocultas (issue #6): no se muestran aquí, pero siguen instaladas y se pueden elegir para los botones.
@@ -17157,7 +17158,7 @@ public class Main extends Activity {
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-2, -2);
         clp.gravity = Gravity.TOP | Gravity.RIGHT;
         clp.rightMargin = (int) (24 * s);
-        clp.topMargin = (int) (16 * s);
+        clp.topMargin = (int) ((16 + dTop) * s);
         drawer.addView(bar, clp);
         close.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { closeDrawer(); }
@@ -17262,7 +17263,7 @@ public class Main extends Activity {
             }
         });
         FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(-1, -1);
-        glp.topMargin = (int) (76 * s);
+        glp.topMargin = (int) ((76 + dTop) * s);
         glp.leftMargin = (int) (16 * s);
         glp.rightMargin = (int) (16 * s);
         drawer.addView(grid, glp);
