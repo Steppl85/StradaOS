@@ -1552,13 +1552,6 @@ public class Main extends Activity {
 
     private final Runnable ticker = new Runnable() {
         public void run() {
-            long rtcNow = System.currentTimeMillis();
-             if (lastAliveRtc > 0 && rtcNow - lastAliveRtc > 120000L) {
-                 lastAliveRtc = rtcNow;
-                 if (welcomeOn()) showWelcome(-1);
-                 runBootApp(1500);
-            }
-            lastAliveRtc = System.currentTimeMillis();
             
             if (bt != null && bt.isConnected() && (++btPoll % 3 == 0 || curTitle == null)) bt.refresh();
             // Android 5+: suena música sin canción y sin permiso → el reproductor lo dice (y se quita solo)
@@ -13354,6 +13347,143 @@ public class Main extends Activity {
         float keep = s;
         s = uiS;
         try { showSettings0(cat); } finally { s = keep; }
+    }
+
+        private void catAutostart(LinearLayout body) {
+        LinearLayout hm = section(body, "StradaOS al encender");
+        final boolean def = isDefaultHome();
+        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio", def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
+            if (isDefaultHome()) homeHelp(); else makeDefaultHome();
+        }});
+        final boolean needOverlay = !Canal.PLAY && SDK >= 29 && !Modern.canOverlay(this);
+        toggle(hm, "Abrir StradaOS al encender", !Canal.PLAY && SDK >= 29
+                ? (prefs.getBoolean("boot_open", false) && needOverlay ? "Falta el permiso «Mostrar sobre otras apps»: toca para darlo"
+                    : "Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»")
+                : "Para pantallas que siempre arrancan en su menú de fábrica",
+            prefs.getBoolean("boot_open", false), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("boot_open", i == 1).apply();
+                if (i == 1 && needOverlay) askOverlay(); else showSettings(settingsCat);
+            }});
+        if (!Canal.PLAY) {
+            final boolean gOn = prefs.getBoolean("home_guard", false);
+            toggle(hm, "Volver a StradaOS al tocar Inicio", gOn && !NotifArt.running
+                    ? "Falta activar la Accesibilidad de StradaOS: toca para abrirla"
+                    : "Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher. Usa la Accesibilidad de StradaOS",
+                gOn, new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("home_guard", i == 1).apply();
+                    NotifArt.refresh();
+                    if (i == 1 && !NotifArt.running) askGuardAccess(); else showSettings(settingsCat);
+                }});
+        }
+
+        LinearLayout ap = section(body, "Apps al encender y despertar");
+        String bootApp = prefs.getString("boot_app", "");
+        row(ap, "1.ª app al encender", "Se abre al arrancar o despertar del modo reposo",
+            bootApp.length() > 0 ? labelOf(bootApp) : I18n.t("Ninguna"), new Runnable() { public void run() {
+                List<String[]> extra = new ArrayList<String[]>();
+                extra.add(new String[]{"none", "Ninguna", null});
+                pickApp("1.ª app al encender", extra, null, true, new TargetCb() { public void on(String t) {
+                    if (t.startsWith("app:")) prefs.edit().putString("boot_app", t.substring(4)).apply();
+                    else prefs.edit().remove("boot_app").apply();
+                    showSettings(settingsCat);
+                }});
+            }});
+        if (bootApp.length() > 0) {
+            toggle(ap, "Reproducir al abrir", "Le pide a la 1.ª app que empiece a sonar",
+                prefs.getBoolean("boot_play", false), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("boot_play", i == 1).apply(); showSettings(settingsCat);
+                }});
+            String bootApp2 = prefs.getString("boot_app_2", "");
+            row(ap, "2.ª app al encender", "Se abre después de la 1.ª app y luego vuelve al inicio",
+                bootApp2.length() > 0 ? labelOf(bootApp2) : I18n.t("Ninguna"), new Runnable() { public void run() {
+                    List<String[]> extra = new ArrayList<String[]>();
+                    extra.add(new String[]{"none", "Ninguna", null});
+                    pickApp("2.ª app al encender", extra, null, true, new TargetCb() { public void on(String t) {
+                        if (t.startsWith("app:")) prefs.edit().putString("boot_app_2", t.substring(4)).apply();
+                        else prefs.edit().remove("boot_app_2").apply();
+                        showSettings(settingsCat);
+                    }});
+                }});
+        }
+
+        if (bootApp.length() > 0 || prefs.getString("boot_app_2", "").length() > 0) {
+            LinearLayout tm = section(body, "Tiempos de espera");
+
+            final int[] bootStartOpts = {0, 1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000};
+            final String[] coldLabels = {"0 s (inmediato)", "1 s", "2 s (por defecto)", "3 s", "4 s", "5 s", "6 s", "8 s", "10 s"};
+            int curCold = prefs.getInt("boot_cold_delay", 2000);
+            int selCold = 2;
+            for (int i = 0; i < bootStartOpts.length; i++) if (bootStartOpts[i] == curCold) selCold = i;
+            choice(tm, "Espera tras arranque en frío", "Tiempo antes de iniciar la 1.ª app al encender el radio desde cero", coldLabels, selCold, new IntCb() {
+                public void on(int i) {
+                    prefs.edit().putInt("boot_cold_delay", bootStartOpts[i]).apply();
+                    showSettings(settingsCat);
+                }
+            });
+
+            final String[] wakeLabels = {"0 s (inmediato)", "1 s", "2 s", "3 s", "4 s", "5 s (USB Sleep)", "6 s", "8 s", "10 s"};
+            int curWake = prefs.getInt("boot_wake_delay", 5000);
+            int selWake = 5;
+            for (int i = 0; i < bootStartOpts.length; i++) if (bootStartOpts[i] == curWake) selWake = i;
+            choice(tm, "Espera tras despertar (Sleep)", "Tiempo antes de iniciar la 1.ª app tras suspender (útil para que el USB/DAB+ despierte)", wakeLabels, selWake, new IntCb() {
+                public void on(int i) {
+                    prefs.edit().putInt("boot_wake_delay", bootStartOpts[i]).apply();
+                    showSettings(settingsCat);
+                }
+            });
+
+            final int[] waitOpts = {1000, 2000, 3000, 4000, 5000, 6000, 8000};
+            final String[] waitLabels = {"1 s", "2 s", "3 s", "4 s", "5 s", "6 s", "8 s"};
+            if (bootApp.length() > 0) {
+                int cur1 = prefs.getInt("boot_delay_1", 3000);
+                int sel1 = 2;
+                for (int i = 0; i < waitOpts.length; i++) if (waitOpts[i] == cur1) sel1 = i;
+                choice(tm, "Espera 1.ª app", "Tiempo antes de abrir la 2.ª app o volver al inicio", waitLabels, sel1, new IntCb() {
+                    public void on(int i) {
+                        prefs.edit().putInt("boot_delay_1", waitOpts[i]).apply();
+                        showSettings(settingsCat);
+                    }
+                });
+            }
+            if (prefs.getString("boot_app_2", "").length() > 0) {
+                int cur2 = prefs.getInt("boot_delay_2", 2000);
+                int sel2 = 1;
+                for (int i = 0; i < waitOpts.length; i++) if (waitOpts[i] == cur2) sel2 = i;
+                choice(tm, "Espera 2.ª app", "Tiempo antes de volver a StradaOS", waitLabels, sel2, new IntCb() {
+                    public void on(int i) {
+                        prefs.edit().putInt("boot_delay_2", waitOpts[i]).apply();
+                        showSettings(settingsCat);
+                    }
+                });
+            }
+        }
+
+        LinearLayout wl = section(body, "Bienvenida");
+        final boolean wOn = prefs.getBoolean("welcome_on", false);
+        toggle(wl, "Bienvenida al encender", "Animación con el logo y saludo al arrancar (unos 7 s). Tócala para saltarla",
+            wOn, new IntCb() { public void on(int i) {
+                SharedPreferences.Editor e = prefs.edit().putBoolean("welcome_on", i == 1);
+                if (i == 1) e.putBoolean("welcome_voice", true);
+                e.apply();
+                showSettings(settingsCat);
+                if (i == 1) showWelcome(-1);
+            }});
+        if (wOn) {
+            String note = Welcome.voiceNote;
+            toggle(wl, "Saludo por voz", note != null ? note : "Con la voz de la pantalla, sin internet",
+                prefs.getBoolean("welcome_voice", true), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("welcome_voice", i == 1).apply(); showSettings(settingsCat);
+                }});
+            if (prefs.getBoolean("welcome_voice", true) && android.os.Build.VERSION.SDK_INT >= 21) {
+                choice(wl, "Sonido del saludo", "Si no suena como música, prueba «Como la navegación»", new String[]{"Como la música", "Como la navegación"},
+                    prefs.getInt("welcome_voice_route", 0) == 1 ? 1 : 0, new IntCb() { public void on(int i) {
+                        prefs.edit().putInt("welcome_voice_route", i).apply(); showSettings(settingsCat);
+                    }});
+            }
+            row(wl, "Ver la bienvenida", prefs.getString("user_name", "").trim().length() == 0
+                    ? "Escribe tu nombre en Tu vehículo → Tu nombre para que te salude" : null, null,
+                new Runnable() { public void run() { showWelcome(-1); } });
+        }
     }
 
     private void showSettings0(int cat) {
