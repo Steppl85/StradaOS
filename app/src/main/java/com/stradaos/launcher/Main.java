@@ -198,8 +198,6 @@ public class Main extends Activity {
 
     // ───────────────────────── ciclo de vida ─────────────────────────
 
-    private static boolean factoryWoken;
-    
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -321,33 +319,6 @@ public class Main extends Activity {
         clwBt = BtBridge.available(this);
         prefs.registerOnSharedPreferenceChangeListener(backupWatch);
         maybeWelcomeAtBoot();
-        
-        prefs.registerOnSharedPreferenceChangeListener(backupWatch);
-        maybeWelcomeAtBoot();
-        if (!factoryWoken) {
-            factoryWoken = true;
-            try {
-                List<ResolveInfo> homes = otherHomes();
-                if (!homes.isEmpty()) {
-                    Intent hi = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-                    hi.setComponent(new ComponentName(homes.get(0).activityInfo.packageName, homes.get(0).activityInfo.name));
-                    hi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                    startActivity(hi);
-                    h.postDelayed(new Runnable() { public void run() {
-                        try {
-                            Intent home = new Intent(Intent.ACTION_MAIN);
-                            home.addCategory(Intent.CATEGORY_HOME);
-                            home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                            startActivity(home);
-                        } catch (Throwable ignored) { }
-                        try {
-                            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0);
-                        } catch (Throwable ignored) { }
-                    }}, 600);
-                }
-            } catch (Throwable ignored) { }
-        }
-        
         maybeBootApp();
         
         bt.onPhoneStarted = new Runnable() { public void run() { onPhoneStartedBt(); } };
