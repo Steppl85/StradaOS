@@ -1458,21 +1458,26 @@ public class Main extends Activity {
     /** Liest die echte Höhe der oberen System-/Navigationsleiste aus (in virtuellen Einheiten). */
     private float topBarInset() {
         if (prefs != null && prefs.getBoolean("hide_navbar", false)) return 0;
-        int resId = getResources().getIdentifier("status_bar_height", "dimen", "android");
-        int px = resId > 0 ? getResources().getDimensionPixelSize(resId) : 0;
-        return px > 0 && s > 0 ? (px / s) : 28;
+        return 20;
     }
 
     private void immersive() {
         if (noImmersive) return;
         boolean hide = SDK >= 19 && prefs != null && prefs.getBoolean("hide_navbar", false);
-        int flags = hide
-                ? (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        int flags;
+        if (hide) {
+            flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
 
-                   | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                   | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | 0x00001000 /* IMMERSIVE_STICKY */)
-                : (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                   | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+                  | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | 0x00001000 /* IMMERSIVE_STICKY */;
+        } else {
+            flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            if (LIGHT) {
+                if (SDK >= 23) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (SDK >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+        }
         try {
             if (hide) {
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -1700,7 +1705,7 @@ public class Main extends Activity {
         float navOffset = topBarInset();
         float topY = showTop ? (64 + navOffset) : (16 + navOffset);
         dockTop = sideDock ? dh : noDock ? 600 : compactDock ? 512 : 456;
-        cardH = sideDock ? dh - topY - 16 : dockTop - topY - 12;
+        cardH = sideDock ? dh - topY - 12 : dockTop - topY - 12;
         mapY = rowY = topY;
         mapH = cardH;
         insL = insR = 0;
@@ -4664,7 +4669,9 @@ public class Main extends Activity {
         float lk = isz == 3 ? 1.2f : isz >= 4 ? 1.35f : 1f;
         final float lblSize = (sideDock ? 10 : compactDock ? 12 : 13) * lk, lblPad = sideDock ? 2 : compactDock ? 2 : 8;
         final float lblH = dockLabels ? lblSize * FONT * 1.3f + lblPad : 0;
-        final float railX = railLeft ? 16 : 1016 + ex, step0 = (boardH - 24) / (float) n;
+        final float railTop = sideDock ? rowY : 12;
+        final float railH = boardH - railTop - 12;
+        final float railX = railLeft ? 16 : 1016 + ex, step0 = railH / (float) n;
         float cs0 = (sideDock ? (dockLabels ? 40 : 48) : compactDock ? 50 : 64) * ik;
         if (sideDock) cs0 = Math.min(cs0, step0 - (dockLabels ? 18 : 6));          // que quepan en la barra lateral
         if (sideDock && big) cs0 = Math.min(cs0, Math.min(RAIL - 10, step0 - lblH - 6));
@@ -4674,7 +4681,7 @@ public class Main extends Activity {
         }
         // barra lateral agrupada (solo con los tamaños nuevos): cada botón ocupa lo justo y el grupo queda centrado
         final float step = sideDock && big ? Math.min(step0, cs0 + lblH + 16) : step0;
-        final float railY0 = 12 + ((boardH - 24) - step * n) / 2;
+        final float railY0 = railTop + (railH - step * n) / 2;
         final boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
         // botones a lo ancho: con 7 se usan las posiciones de siempre; con otra cantidad se reparten parejo
         final float slotW = n == 7 && !vertical ? 138 + ex / 6 : (948 + ex) / (float) n, itemW = Math.min(120, slotW - 4);
@@ -4684,7 +4691,7 @@ public class Main extends Activity {
         if (sideDock) {
             View rail = new View(this);
             rail.setBackground(round(DOCK, 20));
-            place(board, rail, railX, 12, RAIL, boardH - 24);
+            place(board, rail, railX, railTop, RAIL, railH);
         }
         for (int i = 0; i < n; i++) {
             final int idx = i;
