@@ -2375,10 +2375,23 @@ Quedan {} min de prueba · Comprar	Noch {} Min. Test · Kaufen
 Prueba: el código no coincide	Test: Der Code passt nicht
 Ver el anuncio en esta pantalla	Werbung auf diesem Bildschirm ansehen
 No se pudo abrir el navegador de esta pantalla.	Der Browser dieses Bildschirms konnte nicht geöffnet werden.
-Segunda app al encender	Zweite App beim Start
-Se abre después de la primera app y luego vuelve al inicio	Wird nach der ersten App geöffnet und kehrt danach zum Startbildschirm zurück
-Tiempo de espera (1.ª app)	Wartezeit (1. App)
-Tiempo antes de abrir la segunda app o volver al inicio	Zeit bis zum Öffnen der zweiten App oder der Rückkehr zum Startbildschirm
-Tiempo de espera (2.ª app)	Wartezeit (2. App)
+Autostart	Autostart
+StradaOS al encender	StradaOS beim Einschalten
+Apps al encender y despertar	Apps beim Einschalten & Aufwachen
+Tiempos de espera	Wartezeiten & Verzögerung
+1.ª app al encender	1. App beim Einschalten
+Se abre al arrancar o despertar del modo reposo	Wird beim Starten oder Aufwachen aus dem Standby geöffnet
+2.ª app al encender	2. App beim Einschalten
+Se abre después de la 1.ª app y luego vuelve al inicio	Wird nach der 1. App geöffnet und kehrt danach zum Startbildschirm zurück
+Espera tras arranque en frío	Verzögerung nach Kaltstart
+Tiempo antes de iniciar la 1.ª app al encender el radio desde cero	Wartezeit vor dem Start der 1. App beim kompletten Neustart des Radios
+Espera tras despertar (Sleep)	Verzögerung nach Aufwachen (Sleep)
+Tiempo antes de iniciar la 1.ª app tras suspender (útil para que el USB/DAB+ despierte)	Wartezeit vor dem Start der 1. App nach dem Standby (damit USB/DAB+ bereit ist)
+Espera 1.ª app	Wartezeit 1. App
+Tiempo antes de abrir la 2.ª app o volver al inicio	Zeit bis zum Start der 2. App oder Rückkehr zum Startbildschirm
+Espera 2.ª app	Wartezeit 2. App
 Tiempo antes de volver a StradaOS	Zeit bis zur Rückkehr zu StradaOS
+0 s (inmediato)	0 s (sofort)
+2 s (por defecto)	2 s (Standard)
+5 s (USB Sleep)	5 s (USB-Standby)
 
