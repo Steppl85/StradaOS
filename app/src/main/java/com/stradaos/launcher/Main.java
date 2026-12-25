@@ -1464,13 +1464,20 @@ public class Main extends Activity {
     private void immersive() {
         if (noImmersive) return;
         boolean hide = SDK >= 19 && prefs != null && prefs.getBoolean("hide_navbar", false);
-        int flags = hide
-                ? (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        int flags;
+        if (hide) {
+            flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
 
-                   | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                   | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | 0x00001000 /* IMMERSIVE_STICKY */)
-                : (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                   | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+                  | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | 0x00001000 /* IMMERSIVE_STICKY */;
+        } else {
+            flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            if (LIGHT) {
+                if (SDK >= 23) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (SDK >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+        }
         try {
             if (hide) {
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -1479,9 +1486,8 @@ public class Main extends Activity {
                 if (SDK >= 21) {
                     getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
                     getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
-                    int barShade = LIGHT ? 0x55000000 : 0x33000000;
-                    getWindow().setStatusBarColor(barShade);
-                    getWindow().setNavigationBarColor(barShade);
+                    getWindow().setStatusBarColor(Color.TRANSPARENT);
+                    getWindow().setNavigationBarColor(Color.TRANSPARENT);
                 }
                 if (SDK >= 29) {
                     getWindow().setStatusBarContrastEnforced(false);
@@ -1494,7 +1500,7 @@ public class Main extends Activity {
                 if (ic != null) {
                     int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                              | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                    ic.setSystemBarsAppearance(0, mask);
+                    ic.setSystemBarsAppearance(LIGHT && !hide ? mask : 0, mask);
                 }
             }
         } catch (Exception ignored) { }
@@ -1619,7 +1625,15 @@ public class Main extends Activity {
         attachPhone();
     }
 
+    private static Boolean lastLight;
+    
     private void build0(int W, int H) {
+        if (lastLight != null && lastLight != LIGHT) {
+            lastLight = LIGHT;
+            recreate();
+            return;
+        }
+        lastLight = LIGHT;
         root.removeAllViews();
         idleView = null; idleClock = idleDate = idleSpeedTv = null; idleGauge = null;
         // versión de prueba: simular otra pantalla (p. ej. una ancha de 1920x720 en una tablet)
