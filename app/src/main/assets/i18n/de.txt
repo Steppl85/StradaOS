@@ -2394,4 +2394,8 @@ Tiempo antes de volver a StradaOS	Zeit bis zur Rückkehr zu StradaOS
 0 s (inmediato)	0 s (sofort)
 2 s (por defecto)	2 s (Standard)
 5 s (USB Sleep)	5 s (USB-Standby)
+Le pide a la 1.ª app que empiece a sonar	Fordert die 1. App auf, direkt mit der Wiedergabe zu starten
+Bienvenida	Begrüßung
+Animación con el logo y saludo al arrancar (unos 7 s). Tócala para saltarla	Animation mit Logo und Gruß beim Start (ca. 7 s). Tippen zum Überspringen
+
 
