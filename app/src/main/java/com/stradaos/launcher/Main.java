@@ -1455,29 +1455,22 @@ public class Main extends Activity {
     private int stormCount;
     private boolean noImmersive;
 
-    /** Liest die echte Höhe der oberen System-/Navigationsleiste aus (in virtuellen Einheiten). */
+    /** Abstand für die obere Ainavi-Navigationsleiste (in virtuellen Einheiten). */
     private float topBarInset() {
         if (prefs != null && prefs.getBoolean("hide_navbar", false)) return 0;
-        return 20;
+        return 24;
     }
 
     private void immersive() {
         if (noImmersive) return;
         boolean hide = SDK >= 19 && prefs != null && prefs.getBoolean("hide_navbar", false);
-        int flags;
-        if (hide) {
-            flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        int flags = hide
+                ? (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
 
-                  | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | 0x00001000 /* IMMERSIVE_STICKY */;
-        } else {
-            flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-            if (LIGHT) {
-                if (SDK >= 23) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                if (SDK >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            }
-        }
+                   | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                   | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | 0x00001000 /* IMMERSIVE_STICKY */)
+                : (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                   | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         try {
             if (hide) {
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -1486,11 +1479,24 @@ public class Main extends Activity {
                 if (SDK >= 21) {
                     getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
                     getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
-                    getWindow().setStatusBarColor(Color.TRANSPARENT);
-                    getWindow().setNavigationBarColor(Color.TRANSPARENT);
+                    int barShade = LIGHT ? 0x55000000 : 0x33000000;
+                    getWindow().setStatusBarColor(barShade);
+                    getWindow().setNavigationBarColor(barShade);
+                }
+                if (SDK >= 29) {
+                    getWindow().setStatusBarContrastEnforced(false);
+                    getWindow().setNavigationBarContrastEnforced(false);
                 }
             }
             getWindow().getDecorView().setSystemUiVisibility(flags);
+            if (SDK >= 30) {
+                android.view.WindowInsetsController ic = getWindow().getInsetsController();
+                if (ic != null) {
+                    int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                             | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    ic.setSystemBarsAppearance(0, mask);
+                }
+            }
         } catch (Exception ignored) { }
         if (SDK >= 30) try { Bars.navigation(getWindow(), hide); } catch (Throwable ignored) { }
     }
@@ -4670,6 +4676,8 @@ public class Main extends Activity {
         final float lblSize = (sideDock ? 10 : compactDock ? 12 : 13) * lk, lblPad = sideDock ? 2 : compactDock ? 2 : 8;
         final float lblH = dockLabels ? lblSize * FONT * 1.3f + lblPad : 0;
         final float railTop = sideDock ? rowY : 12;
+        final float railH = boardH - railTop - 12;
+                final float railTop = sideDock ? rowY : 12;
         final float railH = boardH - railTop - 12;
         final float railX = railLeft ? 16 : 1016 + ex, step0 = railH / (float) n;
         float cs0 = (sideDock ? (dockLabels ? 40 : 48) : compactDock ? 50 : 64) * ik;
@@ -13580,8 +13588,9 @@ public class Main extends Activity {
         android.widget.ScrollView sideSc = new android.widget.ScrollView(this);
         sideSc.setVerticalScrollBarEnabled(false);
         sideSc.setBackground(round(CARD, 20));
+        float setTop = 16 + topBarInset();
         sideSc.addView(side, new FrameLayout.LayoutParams(-1, -2));
-        place(panel, sideSc, 16, 16, 240, 568);
+        place(panel, sideSc, 16, setTop, 240, 584 - setTop);
         LinearLayout brand = new LinearLayout(this);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         brand.setPadding((int) (8 * s), 0, 0, (int) (8 * s));
@@ -13646,9 +13655,10 @@ public class Main extends Activity {
                 }
             }
         };
+        float setTopBody = 16 + topBarInset();
         sc.setVerticalScrollBarEnabled(false);
-        if (vertical) place(panel, sc, 16, 84, 688, boardH - 96);
-        else place(panel, sc, 272, 16, 736, 568);
+        if (vertical) place(panel, sc, 16, 68 + setTopBody, 688, boardH - 80 - setTopBody);
+        else place(panel, sc, 272, setTopBody, 736, 584 - setTopBody);
         settingsScroll = sc; settingsScrollCat = cat; settingsScrollSub = subKey;
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
