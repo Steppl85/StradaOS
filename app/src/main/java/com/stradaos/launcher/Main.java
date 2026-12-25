@@ -335,12 +335,15 @@ public class Main extends Activity {
                     startActivity(hi);
                     h.postDelayed(new Runnable() { public void run() {
                         try {
-                            Intent back = new Intent(Main.this, Main.class);
-                            back.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                            startActivity(back);
-                            overridePendingTransition(0, 0);
+                            Intent home = new Intent(Intent.ACTION_MAIN);
+                            home.addCategory(Intent.CATEGORY_HOME);
+                            home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                            startActivity(home);
                         } catch (Throwable ignored) { }
-                    }}, 300);
+                        try {
+                            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0);
+                        } catch (Throwable ignored) { }
+                    }}, 600);
                 }
             } catch (Throwable ignored) { }
         }
