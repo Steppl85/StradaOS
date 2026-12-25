@@ -1458,7 +1458,7 @@ public class Main extends Activity {
     /** Abstand für die obere Ainavi-Navigationsleiste (in virtuellen Einheiten). */
     private float topBarInset() {
         if (prefs != null && prefs.getBoolean("hide_navbar", false)) return 0;
-        return 36;
+        return 48;
     }
 
     private void immersive() {
@@ -10401,14 +10401,29 @@ public class Main extends Activity {
 
     private void openMusicApp() {
         if (notifHint && wantsNotifAccess()) { askNotifAccess(); return; }
-        if (launchSaved("music_app")) return;
+        // 1. Zuerst versuchen, die aktuell laufende App zu öffnen
         if ("Android Auto".equals(curSource) && launchPkg(PKG_HUR)) return;
         if ("Bluetooth".equals(curSource)) { ComponentName cn = btMusicApp(); if (cn != null && launchComponent(cn)) return; }
+        if (mediaWatcher != null && "ms".equals(curOrigin)) {
+            String activePkg = mediaWatcher.activePackage();
+            if (activePkg != null && launchPkg(activePkg)) return;
+        }
+        if (curSource != null) {
+            for (ResolveInfo r : apps) {
+                if (curSource.equalsIgnoreCase(String.valueOf(r.loadLabel(getPackageManager())))) {
+                    launch(r);
+                    return;
+                }
+            }
+        }
+        // 2. Fallback: gespeicherte Standard-App (z. B. Spotify), falls nichts läuft
+        if (launchSaved("music_app")) return;
         String p = firstInstalled(MUSIC_PKGS);
         if (p != null && launchPkg(p)) return;
         toast("Elige tu app de música");
         pickFor("music_app", "Música", null);
     }
+
 
     /** App de navegación elegida; si se elige integrada en el mapa, abre búsqueda/menú interno. */
     private void openNavApp() {
