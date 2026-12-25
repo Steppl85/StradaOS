@@ -1458,7 +1458,7 @@ public class Main extends Activity {
     /** Abstand für die obere Ainavi-Navigationsleiste (in virtuellen Einheiten). */
     private float topBarInset() {
         if (prefs != null && prefs.getBoolean("hide_navbar", false)) return 0;
-        return 24;
+        return 36;
     }
 
     private void immersive() {
