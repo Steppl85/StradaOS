@@ -13436,25 +13436,24 @@ public class Main extends Activity {
         }
         if (mapWxDays != null) {
             mapWxDays.removeAllViews();
-            SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-            String todayIso = in.format(new Date());
+            String[] shortDays = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
+            Calendar cal = Calendar.getInstance();
             int shown = 0;
-            for (int i = 0; i < weatherNow.days.size() && shown < 2; i++) {
+            for (int i = 1; i < weatherNow.days.size() && shown < 2; i++) {
                 Weather.Day d = weatherNow.days.get(i);
-                if (d.date == null || d.date.compareTo(todayIso) <= 0) continue;
                 shown++;
-                String dayName;
-                try {
-                    dayName = I18n.sdf("EEE").format(in.parse(d.date)).replace(".", "");
-                    if (dayName.length() > 0) dayName = dayName.substring(0, 1).toUpperCase(I18n.loc) + dayName.substring(1);
-                } catch (Throwable e) { dayName = ""; }
+                cal.setTimeInMillis(System.currentTimeMillis() + i * 86400000L);
+                String dayName = shortDays[cal.get(Calendar.DAY_OF_WEEK) - 1];
 
                 LinearLayout col = new LinearLayout(this);
                 col.setOrientation(LinearLayout.VERTICAL);
                 col.setGravity(Gravity.CENTER_HORIZONTAL);
-                col.setPadding((int) (6 * s), 0, (int) (4 * s), 0);
+                col.setPadding((int) (6 * s), 0, (int) (6 * s), 0);
 
-                TextView dt = tv(dayName, 10, MUTED, true);
+                TextView dt = tv("", 10.5f, MUTED, true);
+                dt.setText(dayName);
+                dt.setGravity(Gravity.CENTER);
+                dt.setMinWidth((int) (24 * s));
                 col.addView(dt);
 
                 ImageView ic = icon(Weather.icon(d.code, true), 16);
@@ -13463,7 +13462,9 @@ public class Main extends Activity {
                 ilp.bottomMargin = (int) (2 * s);
                 col.addView(ic, ilp);
 
-                TextView tt = tv(Math.round(d.hi) + "°", 11, TEXT, true);
+                TextView tt = tv("", 11, TEXT, true);
+                tt.setText(Math.round(d.hi) + "°");
+                tt.setGravity(Gravity.CENTER);
                 col.addView(tt);
 
                 mapWxDays.addView(col);
@@ -15039,23 +15040,20 @@ public class Main extends Activity {
         secRoadInfo(body);   // 2.48 (#93, #96, #101)
         LinearLayout off = section(body, "Mapa sin conexión");
         LiveMapView.loadFile(this);
-        String mf = prefs.getString("map_file", "");
+        int mapCount = LiveMapView.fileMaps.size();
         row(off, "Archivo del mapa", "Un archivo .map (p. ej. colombia.map) en la memoria de la pantalla o en una USB: el mapa se ve sin internet",
-            mf.length() == 0 ? "Ninguno" : LiveMapView.fileMap != null ? LiveMapView.fileMap.name : "Error",
+            mapCount == 0 ? I18n.t("Ninguno") : mapCount + " " + I18n.t(mapCount == 1 ? "mapa activo" : "mapas activos"),
             new Runnable() { public void run() { pickMapFile(); } });
-        if (mf.length() > 0) {
-            row(off, LiveMapView.fileMap != null ? LiveMapView.fileMap.describe() : I18n.t("No se pudo abrir: " + LiveMapView.fileErr),
-                "Toca para dejar de usarlo o borrarlo", null, new Runnable() { public void run() { mapFileOptions(); } });
-            // 2.49: con internet, el mapa de internet; el archivo solo sin conexión
-            toggle(off, "Usar el mapa de internet si hay conexión", "El archivo .map queda de respaldo para cuando no hay internet. Apagado: dentro del área del archivo se usa siempre el archivo",
-                prefs.getBoolean("map_file_backup", false), new IntCb() { public void on(int i) {
-                    prefs.edit().putBoolean("map_file_backup", i == 1).apply(); LiveMapView.fileBackup = i == 1;
-                    LiveMapView.redrawAll(); showSettings(settingsCat);
-                }});
-            // 2.50: PR #107 de small2cats, a prueba (apagado de fábrica): el Diagnóstico del mapa dice cuánto cuesta por cuadro
-            toggle(off, "Nombres siempre al derecho", "Calles, barrios y lugares se leen derechos al girar o inclinar el mapa. Si la pantalla va lenta, apágalo",
-                prefs.getBoolean("map_upright_names", false), new IntCb() { public void on(int i) {
-                    prefs.edit().putBoolean("map_upright_names", i == 1).apply(); LiveMapView.setScreenLabels(i == 1);
+        for (int i = 0; i < LiveMapView.fileMaps.size(); i++) {
+            final OfflineMap om = LiveMapView.fileMaps.get(i);
+            row(off, om.name, om.describe() + " · Toca para quitar o borrar", "✓",
+                new Runnable() { public void run() { mapFileOptions(om); } });
+        }
+        if (LiveMapView.fileMaps.isEmpty() && LiveMapView.fileErr != null) {
+            row(off, I18n.t("No se pudo abrir: " + LiveMapView.fileErr),
+                "Toca para dejar de usarlo", null, new Runnable() { public void run() {
+                    prefs.edit().remove("map_file").remove("map_files").apply();
+                    LiveMapView.loadFile(Main.this);
                     showSettings(settingsCat);
                 }});
         }
@@ -15260,17 +15258,16 @@ public class Main extends Activity {
     }
 
     /** Mapa en uso: dejar de usarlo o, si lo descargó StradaOS, borrarlo. */
-    private void mapFileOptions() {
-        final String mf = prefs.getString("map_file", "");
+    private void mapFileOptions(final OfflineMap om) {
+        final String mf = om.id;
         final boolean doc = Canal.PLAY && Store.isContent(mf);
         final File f = new File(mf);
         File dir = MapDownload.folder(this);
         boolean ours = !doc && f.getParentFile() != null && f.getParentFile().equals(dir);
-        String title = LiveMapView.fileMap != null ? LiveMapView.fileMap.name : doc ? Store.name(Uri.parse(mf)) : f.getName();
-        android.app.AlertDialog.Builder b = new TB(this, dlg()).setTitle(title)
+        android.app.AlertDialog.Builder b = new TB(this, dlg()).setTitle(om.name)
             .setMessage(ours ? "Este mapa lo descargó StradaOS. Puedes dejar de usarlo o borrarlo para liberar espacio." : "Puedes dejar de usar este mapa (el archivo no se borra).")
             .setPositiveButton("Dejar de usarlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                prefs.edit().remove("map_file").apply();
+                removeMapFromList(mf);
                 LiveMapView.loadFile(Main.this);
                 if (doc) Store.release(Uri.parse(mf));
                 toast("Mapa sin conexión quitado");
@@ -15278,7 +15275,7 @@ public class Main extends Activity {
             }})
             .setNegativeButton("Cancelar", null);
         if (ours) b.setNeutralButton("Borrar el archivo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-            prefs.edit().remove("map_file").apply();
+            removeMapFromList(mf);
             LiveMapView.loadFile(Main.this);
             f.delete();
             toast("Mapa borrado");
@@ -15286,6 +15283,23 @@ public class Main extends Activity {
         }});
         b.show();
     }
+
+    private void removeMapFromList(String id) {
+        String existing = prefs.getString("map_files", prefs.getString("map_file", ""));
+        java.util.LinkedHashSet<String> list = new java.util.LinkedHashSet<String>();
+        for (String s : existing.split("\n")) {
+            String t = s.trim();
+            if (t.length() > 0 && !t.equals(id)) list.add(t);
+        }
+        StringBuilder sb = new StringBuilder();
+        String last = "";
+        for (String s : list) { if (sb.length() > 0) sb.append('\n'); sb.append(s); last = s; }
+        SharedPreferences.Editor ed = prefs.edit();
+        if (list.isEmpty()) ed.remove("map_file").remove("map_files");
+        else ed.putString("map_file", last).putString("map_files", sb.toString());
+        ed.apply();
+    }
+
 
     /** Fin de una descarga (correcta o con error). */
     private void onMapDownloadFinished() {
@@ -15455,11 +15469,20 @@ public class Main extends Activity {
 
     /** Pone ese .map (ruta o, en la versión Play, content://…) como mapa sin conexión; false si no sirve. */
     private boolean useMapFile(String id, String name) {
-        String was = prefs.getString("map_file", "");
-        prefs.edit().putString("map_file", id).apply();
+        String wasFiles = prefs.getString("map_files", prefs.getString("map_file", ""));
+        java.util.LinkedHashSet<String> list = new java.util.LinkedHashSet<String>();
+        for (String s : wasFiles.split("\n")) if (s.trim().length() > 0) list.add(s.trim());
+        list.add(id);
+        StringBuilder sb = new StringBuilder();
+        for (String s : list) { if (sb.length() > 0) sb.append('\n'); sb.append(s); }
+
+        prefs.edit().putString("map_file", id).putString("map_files", sb.toString()).apply();
         LiveMapView.loadFile(Main.this);
-        if (LiveMapView.fileMap == null) {
-            if (was.length() > 0) prefs.edit().putString("map_file", was).apply(); else prefs.edit().remove("map_file").apply();
+        boolean loaded = false;
+        for (OfflineMap m : LiveMapView.fileMaps) if (m.id.equals(id)) { loaded = true; break; }
+        if (!loaded) {
+            if (wasFiles.length() > 0) prefs.edit().putString("map_files", wasFiles).apply();
+            else prefs.edit().remove("map_file").remove("map_files").apply();
             String err = LiveMapView.fileErr;
             LiveMapView.loadFile(Main.this);
             new TB(Main.this, dlg()).setTitle("No se pudo usar este archivo")
@@ -15467,8 +15490,6 @@ public class Main extends Activity {
                 .setPositiveButton("OK", null).show();
             return false;
         }
-        // versión Play: el permiso del mapa de antes (si era uno elegido con el selector) ya no hace falta
-        if (Canal.PLAY && Store.isContent(was) && !was.equals(id)) Store.release(Uri.parse(was));
         toast("Mapa sin conexión listo: " + name);
         rebuild();
         if (settingsView != null) showSettings(settingsCat);
