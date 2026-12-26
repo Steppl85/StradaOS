@@ -2467,7 +2467,6 @@ public class LiveMapView extends View {
                                 b = rr.bitmap;
                             } else b = fm.render(z, x, y, fileTile, Main.MAP_LIGHT, bright, MapStyle.now());
                         }
-                    }
 
                     } else if (layer == L_TRAFFIC) {
                         b = fetchTrafficTile(z, x, y);
