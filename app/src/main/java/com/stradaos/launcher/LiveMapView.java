@@ -77,10 +77,11 @@ public class LiveMapView extends View {
     // Block hinzugefügt
     static final java.util.List<OfflineMap> fileMaps = new java.util.ArrayList<OfflineMap>();
 
-    static OfflineMap fileFor(double lat, double lon) {
-        if (Double.isNaN(lat) || Double.isNaN(lon)) return fileMaps.isEmpty() ? null : fileMaps.get(0);
+    static OfflineMap tileFileMap(int z, int x, int y) {
+        if (fileMap != null && fileMap.coversFast(z, x, y)) return fileMap;
         for (int i = 0; i < fileMaps.size(); i++) {
-            if (fileMaps.get(i).contains(lat, lon)) return fileMaps.get(i);
+            OfflineMap m = fileMaps.get(i);
+            if (m.coversFast(z, x, y)) return m;
         }
         return null;
     }
@@ -2477,6 +2478,12 @@ public class LiveMapView extends View {
                         OfflineMap fm;
                         synchronized (queue) { fm = reqMaps.remove(k); }
                         if (fm == null) fm = tileFileMap(z, x, y);
+                        if (fm != null && fileMaps.size() > 1 && !fm.hasTileData(z, x, y)) {
+                            for (int mi = 0; mi < fileMaps.size(); mi++) {
+                                OfflineMap alt = fileMaps.get(mi);
+                                if (alt != fm && alt.hasTileData(z, x, y)) { fm = alt; break; }
+                            }
+                        }
                         if (fm != null) {
                             if (k < 0) {
                                 OfflineMap.RenderResult rr = fm.renderWithLabels(z, x, y, fileTile, Main.MAP_LIGHT, bright, MapStyle.now());
@@ -2484,7 +2491,6 @@ public class LiveMapView extends View {
                                 b = rr.bitmap;
                             } else b = fm.render(z, x, y, fileTile, Main.MAP_LIGHT, bright, MapStyle.now());
                         }
-
                     } else if (layer == L_TRAFFIC) {
                         b = fetchTrafficTile(z, x, y);
                         if (b != null) b = enhanceTraffic(b);
