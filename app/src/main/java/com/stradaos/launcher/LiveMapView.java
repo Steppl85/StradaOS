@@ -75,7 +75,16 @@ public class LiveMapView extends View {
 
     
     // Block hinzugefügt
+    
     static final java.util.List<OfflineMap> fileMaps = new java.util.ArrayList<OfflineMap>();
+
+    static OfflineMap fileFor(double lat, double lon) {
+        if (Double.isNaN(lat) || Double.isNaN(lon)) return fileMaps.isEmpty() ? null : fileMaps.get(0);
+        for (int i = 0; i < fileMaps.size(); i++) {
+            if (fileMaps.get(i).contains(lat, lon)) return fileMaps.get(i);
+        }
+        return null;
+    }
 
     static OfflineMap tileFileMap(int z, int x, int y) {
         if (fileMap != null && fileMap.coversFast(z, x, y)) return fileMap;
@@ -84,29 +93,6 @@ public class LiveMapView extends View {
             if (m.coversFast(z, x, y)) return m;
         }
         return null;
-    }
-
-    static OfflineMap tileFileMap(int z, int x, int y) {
-        OfflineMap best = null;
-        double bestDist = Double.MAX_VALUE;
-        int n = 1 << z;
-        double tLon = ((x + 0.5) / n) * 360.0 - 180.0;
-        double tLat = Math.toDegrees(Math.atan(Math.sinh(Math.PI * (1.0 - 2.0 * ((y + 0.5) / n)))));
-        for (int i = 0; i < fileMaps.size(); i++) {
-            OfflineMap m = fileMaps.get(i);
-            if (!m.coversFast(z, x, y)) continue;
-            double cLat = (m.minLat + m.maxLat) * 0.5;
-            double cLon = (m.minLon + m.maxLon) * 0.5;
-            double dLat = cLat - tLat;
-            double dLon = (cLon - tLon) * Math.cos(Math.toRadians(tLat));
-            double dist = dLat * dLat + dLon * dLon;
-            if (m == fileMap) dist *= 0.65; // Heimvorteil für die Karte des aktuellen Standorts
-            if (dist < bestDist) {
-                bestDist = dist;
-                best = m;
-            }
-        }
-        return best;
     }
 
     // BIs hierher neu
