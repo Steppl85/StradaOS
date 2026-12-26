@@ -86,11 +86,26 @@ public class LiveMapView extends View {
     }
 
     static OfflineMap tileFileMap(int z, int x, int y) {
+        OfflineMap best = null;
+        double bestDist = Double.MAX_VALUE;
+        int n = 1 << z;
+        double tLon = ((x + 0.5) / n) * 360.0 - 180.0;
+        double tLat = Math.toDegrees(Math.atan(Math.sinh(Math.PI * (1.0 - 2.0 * ((y + 0.5) / n)))));
         for (int i = 0; i < fileMaps.size(); i++) {
-            if (fileMaps.get(i).coversFast(z, x, y)) return fileMaps.get(i);
+            OfflineMap m = fileMaps.get(i);
+            if (!m.coversFast(z, x, y)) continue;
+            double dLat = m.centerLat - tLat;
+            double dLon = (m.centerLon - tLon) * Math.cos(Math.toRadians(tLat));
+            double dist = dLat * dLat + dLon * dLon;
+            if (m == fileMap) dist *= 0.65; // Heimvorteil für die Karte des aktuellen Standorts
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = m;
+            }
         }
-        return null;
+        return best;
     }
+
     // BIs hierher neu
     
     // 2.49 (#126): al encender el carro, la memoria o la USB del .map a veces todavía no está lista y abrirlo falla; antes
