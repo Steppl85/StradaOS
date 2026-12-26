@@ -13450,6 +13450,7 @@ public class Main extends Activity {
                 col.setGravity(Gravity.CENTER_HORIZONTAL);
                 col.setPadding((int) (6 * s), 0, (int) (8 * s), 0);
 
+                // Zeile 1: Nur der Wochentag zentriert oben ("So" / "Mo")
                 TextView dt = new TextView(this);
                 dt.setText(dayName);
                 dt.setTextColor(MUTED);
@@ -13457,22 +13458,29 @@ public class Main extends Activity {
                 dt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 dt.setGravity(Gravity.CENTER);
                 dt.setSingleLine(true);
+                dt.setEllipsize(null);
                 col.addView(dt, new LinearLayout.LayoutParams(-2, -2));
 
-                ImageView ic = icon(Weather.icon(d.code, true), 16);
-                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams((int) (16 * s), (int) (16 * s));
-                ilp.topMargin = (int) (2 * s);
-                ilp.bottomMargin = (int) (2 * s);
-                col.addView(ic, ilp);
+                // Zeile 2: Wetter-Symbol + Temperatur nebeneinander darunter (z. B. "☀ 12°")
+                LinearLayout botRow = new LinearLayout(this);
+                botRow.setOrientation(LinearLayout.HORIZONTAL);
+                botRow.setGravity(Gravity.CENTER_VERTICAL);
+                botRow.setPadding(0, (int) (3 * s), 0, 0);
+
+                ImageView ic = icon(Weather.icon(d.code, true), 15);
+                botRow.addView(ic, new LinearLayout.LayoutParams((int) (15 * s), (int) (15 * s)));
 
                 TextView tt = new TextView(this);
                 tt.setText(Math.round(d.hi) + "°");
                 tt.setTextColor(TEXT);
                 tt.setTextSize(TypedValue.COMPLEX_UNIT_PX, 11 * s * FONT);
                 tt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-                tt.setGravity(Gravity.CENTER);
                 tt.setSingleLine(true);
-                col.addView(tt, new LinearLayout.LayoutParams(-2, -2));
+                tt.setEllipsize(null);
+                tt.setPadding((int) (3 * s), 0, 0, 0);
+                botRow.addView(tt, new LinearLayout.LayoutParams(-2, -2));
+
+                col.addView(botRow, new LinearLayout.LayoutParams(-2, -2));
 
                 mapWxDays.addView(col, new LinearLayout.LayoutParams(-2, -2));
             }
