@@ -13479,7 +13479,7 @@ public class Main extends Activity {
             mapWxDays.requestLayout();
             weatherBox.requestLayout();
         }
-
+    }
 
     // ───────────────────────── panel de ajustes ─────────────────────────
 
