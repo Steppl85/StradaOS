@@ -144,6 +144,7 @@ public class Main extends Activity {
     private TextView weatherTv, weatherCityTv;
     private ImageView weatherIc;
     private LinearLayout weatherBox;
+    private LinearLayout mapWxDays;
     private double wLat = Double.NaN, wLon = Double.NaN;
     /** Última ubicación conocida para calcular el amanecer y el atardecer del tema automático (#33). */
     private double sunLat = Double.NaN, sunLon = Double.NaN;
@@ -198,11 +199,6 @@ public class Main extends Activity {
 
     // ───────────────────────── ciclo de vida ─────────────────────────
 
-    private final android.content.ServiceConnection choicewayUiConn = new android.content.ServiceConnection() {
-        public void onServiceConnected(ComponentName name, android.os.IBinder service) { }
-        public void onServiceDisconnected(ComponentName name) { }
-    };
-    
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -325,17 +321,6 @@ public class Main extends Activity {
         prefs.registerOnSharedPreferenceChangeListener(backupWatch);
         maybeWelcomeAtBoot();
         maybeBootApp();
-
-        // Choiceway / Ainavi H5 Overlay-Dienste (Lautstärke- & Tür-Pop-up) per bindService aktiv halten
-        try {
-            Intent uiSvc = new Intent();
-            uiSvc.setComponent(new ComponentName("com.szchoiceway.ui", "com.szchoiceway.ui.service.UiService"));
-            bindService(uiSvc, choicewayUiConn, Context.BIND_AUTO_CREATE);
-        } catch (Throwable ignored) { }
-        try {
-            sendBroadcast(new Intent("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_LAUNCHER_START").setPackage("com.szchoiceway.eventcenter"));
-            sendBroadcast(new Intent("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_LAUNCHER_START").setPackage("com.szchoiceway.ui"));
-        } catch (Throwable ignored) { }
         
         bt.onPhoneStarted = new Runnable() { public void run() { onPhoneStartedBt(); } };
         bt.onLost = new Runnable() { public void run() { btRouted = false; } };
@@ -506,7 +491,6 @@ public class Main extends Activity {
         }}, "StradaObsOff").start();
         h.removeCallbacks(themeRecheck);
         stopFyt();
-        try { unbindService(choicewayUiConn); } catch (Throwable ignored) { }
         try { prefs.unregisterOnSharedPreferenceChangeListener(backupWatch); } catch (Throwable ignored) { }
         try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) { }
         try { unregisterReceiver(timeReceiver); } catch (Exception ignored) { }
@@ -1788,7 +1772,7 @@ public class Main extends Activity {
         if (premium) buildPremium();
         else {
             if (prefs.getBoolean("show_top_bar", true)) buildTop();
-            else { timeTv = null; dateTv = null; greetTv = null; weatherBox = null; wifiIc = null; btIc = null; cellBarsView = null; }
+            else { timeTv = null; dateTv = null; greetTv = null; weatherBox = null; mapWxDays = null; wifiIc = null; btIc = null; cellBarsView = null; }
             buildCarCard();
             buildAaCard();
             buildAudioCard();
@@ -1933,6 +1917,7 @@ public class Main extends Activity {
     }
 
     private void buildTop() {
+        mapWxDays = null;
         float ty = topBarInset();
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -3621,17 +3606,42 @@ public class Main extends Activity {
         if (!premium && !prefs.getBoolean("show_top_bar", true)) {
             if (prefs.getBoolean("weather_on", true)) {
                 weatherBox = new LinearLayout(this);
+                weatherBox.setOrientation(LinearLayout.HORIZONTAL);
                 weatherBox.setGravity(Gravity.CENTER_VERTICAL);
-                weatherBox.setBackground(round((CARD & 0x00FFFFFF) | 0xE0000000, 12));
-                weatherBox.setPadding((int) (10 * s), (int) (7 * s), (int) (12 * s), (int) (7 * s));
-                weatherIc = icon("cloud", 18);
-                weatherBox.addView(weatherIc, new LinearLayout.LayoutParams((int) (18 * s), (int) (18 * s)));
-                weatherTv = tv("", 13, TEXT, true);
+                weatherBox.setBackground(round((CARD & 0x00FFFFFF) | 0xE0000000, 14));
+                weatherBox.setPadding((int) (12 * s), (int) (7 * s), (int) (12 * s), (int) (7 * s));
+
+                // Linke Seite: Aktuelles Wetter + Ortsname darunter
+                LinearLayout curCol = new LinearLayout(this);
+                curCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout curRow = new LinearLayout(this);
+                curRow.setGravity(Gravity.CENTER_VERTICAL);
+                weatherIc = icon("cloud", 20);
+                curRow.addView(weatherIc, new LinearLayout.LayoutParams((int) (20 * s), (int) (20 * s)));
+                weatherTv = tv("", 15, TEXT, true);
                 weatherTv.setPadding((int) (6 * s), 0, 0, 0);
-                weatherBox.addView(weatherTv);
-                weatherCityTv = tv("", 11, MUTED, false);
-                weatherCityTv.setVisibility(View.GONE);
-                weatherBox.addView(weatherCityTv);
+                curRow.addView(weatherTv);
+                curCol.addView(curRow);
+
+                weatherCityTv = tv("", 10.5f, MUTED, false);
+                weatherCityTv.setPadding(0, (int) (2 * s), 0, 0);
+                weatherCityTv.setMaxWidth((int) (110 * s));
+                curCol.addView(weatherCityTv);
+                weatherBox.addView(curCol);
+
+                // Trennlinie + Vorschau für die nächsten 2 Tage
+                View sep = new View(this);
+                sep.setBackgroundColor(BTN);
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Math.max(1, (int) s), (int) (26 * s));
+                slp.leftMargin = (int) (10 * s);
+                slp.rightMargin = (int) (8 * s);
+                weatherBox.addView(sep, slp);
+
+                mapWxDays = new LinearLayout(this);
+                mapWxDays.setOrientation(LinearLayout.HORIZONTAL);
+                mapWxDays.setGravity(Gravity.CENTER_VERTICAL);
+                weatherBox.addView(mapWxDays);
+
                 weatherBox.setVisibility(View.GONE);
                 weatherBox.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) { showWeatherDetail(); }
@@ -13418,8 +13428,49 @@ public class Main extends Activity {
         weatherBox.setVisibility(View.VISIBLE);
         weatherIc.setImageBitmap(asset("ic/" + Weather.icon(weatherNow.code, weatherNow.day) + ".png"));
         weatherTv.setText(Math.round(weatherNow.temp) + "°" + weatherNow.unit);
-        weatherCityTv.setText(weatherNow.city != null ? weatherNow.city : I18n.t(Weather.describe(weatherNow.code)));
+        if (weatherNow.city != null && weatherNow.city.length() > 0) {
+            weatherCityTv.setText(weatherNow.city);
+            weatherCityTv.setVisibility(View.VISIBLE);
+        } else {
+            weatherCityTv.setVisibility(View.GONE);
+        }
+        if (mapWxDays != null) {
+            mapWxDays.removeAllViews();
+            SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            String todayIso = in.format(new Date());
+            int shown = 0;
+            for (int i = 0; i < weatherNow.days.size() && shown < 2; i++) {
+                Weather.Day d = weatherNow.days.get(i);
+                if (d.date == null || d.date.compareTo(todayIso) <= 0) continue;
+                shown++;
+                String dayName;
+                try {
+                    dayName = I18n.sdf("EEE").format(in.parse(d.date)).replace(".", "");
+                    if (dayName.length() > 0) dayName = dayName.substring(0, 1).toUpperCase(I18n.loc) + dayName.substring(1);
+                } catch (Throwable e) { dayName = ""; }
+
+                LinearLayout col = new LinearLayout(this);
+                col.setOrientation(LinearLayout.VERTICAL);
+                col.setGravity(Gravity.CENTER_HORIZONTAL);
+                col.setPadding((int) (6 * s), 0, (int) (4 * s), 0);
+
+                TextView dt = tv(dayName, 10, MUTED, true);
+                col.addView(dt);
+
+                ImageView ic = icon(Weather.icon(d.code, true), 16);
+                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams((int) (16 * s), (int) (16 * s));
+                ilp.topMargin = (int) (2 * s);
+                ilp.bottomMargin = (int) (2 * s);
+                col.addView(ic, ilp);
+
+                TextView tt = tv(Math.round(d.hi) + "°", 11, TEXT, true);
+                col.addView(tt);
+
+                mapWxDays.addView(col);
+            }
+        }
     }
+
 
     // ───────────────────────── panel de ajustes ─────────────────────────
 
