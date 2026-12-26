@@ -164,6 +164,19 @@ public class OfflineMap {
         return x >= r[0] && x <= r[1] && y >= r[2] && y <= r[3];
     }
 
+    /** Prüft, ob die Karte für diese Kachel tatsächlich Straßendaten/Orte enthält (nicht nur leere Bounding-Box). */
+    boolean hasTileData(int z, int x, int y) {
+        if (!coversFast(z, x, y)) return false;
+        try {
+            Data d = read(z, x, y, 256f);
+            for (W w : d.ways) if (w.kind >= URBAN) return true;
+            return !d.places.isEmpty();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+
     /** ¿El punto está dentro del área del archivo? */
     boolean contains(double lat, double lon) {
         return lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon;
