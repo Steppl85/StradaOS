@@ -2476,6 +2476,15 @@ public class LiveMapView extends View {
                                 labelMem.put(labelKey(z, x, y), rr.labels);
                                 b = rr.bitmap;
                             } else b = fm.render(z, x, y, fileTile, Main.MAP_LIGHT, bright, MapStyle.now());
+                            if (b != null && fileMaps.size() > 1) {
+                                for (int mi = 0; mi < fileMaps.size(); mi++) {
+                                    OfflineMap alt = fileMaps.get(mi);
+                                    if (alt != fm && alt.hasTileData(z, x, y)) {
+                                        try { alt.renderOverlay(b, z, x, y, fileTile, Main.MAP_LIGHT, bright, MapStyle.now(), k >= 0); }
+                                        catch (Throwable ignored) { }
+                                    }
+                                }
+                            }
                         }
                     } else if (layer == L_TRAFFIC) {
                         b = fetchTrafficTile(z, x, y);
