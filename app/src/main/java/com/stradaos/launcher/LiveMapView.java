@@ -73,6 +73,7 @@ public class LiveMapView extends View {
     static OfflineMap fileMap;
     static String fileErr;
 
+    
     // Block hinzugefügt
     static final java.util.List<OfflineMap> fileMaps = new java.util.ArrayList<OfflineMap>();
 
