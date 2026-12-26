@@ -198,6 +198,11 @@ public class Main extends Activity {
 
     // ───────────────────────── ciclo de vida ─────────────────────────
 
+    private final android.content.ServiceConnection choicewayUiConn = new android.content.ServiceConnection() {
+        public void onServiceConnected(ComponentName name, android.os.IBinder service) { }
+        public void onServiceDisconnected(ComponentName name) { }
+    };
+    
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -320,6 +325,17 @@ public class Main extends Activity {
         prefs.registerOnSharedPreferenceChangeListener(backupWatch);
         maybeWelcomeAtBoot();
         maybeBootApp();
+
+        // Choiceway / Ainavi H5 Overlay-Dienste (Lautstärke- & Tür-Pop-up) per bindService aktiv halten
+        try {
+            Intent uiSvc = new Intent();
+            uiSvc.setComponent(new ComponentName("com.szchoiceway.ui", "com.szchoiceway.ui.service.UiService"));
+            bindService(uiSvc, choicewayUiConn, Context.BIND_AUTO_CREATE);
+        } catch (Throwable ignored) { }
+        try {
+            sendBroadcast(new Intent("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_LAUNCHER_START").setPackage("com.szchoiceway.eventcenter"));
+            sendBroadcast(new Intent("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_LAUNCHER_START").setPackage("com.szchoiceway.ui"));
+        } catch (Throwable ignored) { }
         
         bt.onPhoneStarted = new Runnable() { public void run() { onPhoneStartedBt(); } };
         bt.onLost = new Runnable() { public void run() { btRouted = false; } };
@@ -490,6 +506,7 @@ public class Main extends Activity {
         }}, "StradaObsOff").start();
         h.removeCallbacks(themeRecheck);
         stopFyt();
+        try { unbindService(choicewayUiConn); } catch (Throwable ignored) { }
         try { prefs.unregisterOnSharedPreferenceChangeListener(backupWatch); } catch (Throwable ignored) { }
         try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) { }
         try { unregisterReceiver(timeReceiver); } catch (Exception ignored) { }
