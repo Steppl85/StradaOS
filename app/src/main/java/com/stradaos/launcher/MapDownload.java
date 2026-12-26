@@ -306,8 +306,17 @@ public class MapDownload {
                         throw e;
                     }
                     tmp.delete();
-                    p.edit().remove("map_dl_path").remove("map_dl_name").remove("map_dl_dest").remove("map_dl_etag").remove("map_dl_total")
-                            .putString("map_file", dest.getAbsolutePath()).apply();
+                    String existing = p.getString("map_files", p.getString("map_file", ""));
+                    java.util.LinkedHashSet<String> list = new java.util.LinkedHashSet<String>();
+                    for (String s : existing.split("\n")) if (s.trim().length() > 0) list.add(s.trim());
+                    list.add(dest.getAbsolutePath());
+                    StringBuilder sb = new StringBuilder();
+                    for (String s : list) { if (sb.length() > 0) sb.append('\n'); sb.append(s); }
+                    p.edit().remove("map_dl_path").remove("map_dl_name").remove("map_dl_dest")
+                            .remove("map_dl_etag").remove("map_dl_total")
+                            .putString("map_file", dest.getAbsolutePath())
+                            .putString("map_files", sb.toString()).apply();
+
                 }
             } catch (Throwable e) {
                 err = e instanceof java.io.IOException && e.getMessage() != null ? e.getMessage() : e.toString();
@@ -326,7 +335,14 @@ public class MapDownload {
                 finishedOk = fok;
                 if (fok) {
                     // si el mismo archivo ya estaba abierto, cerrarlo para leer el nuevo
-                    if (LiveMapView.fileMap != null && dest.equals(LiveMapView.fileMap.file)) { LiveMapView.fileMap.close(); LiveMapView.fileMap = null; }
+                    for (int i = LiveMapView.fileMaps.size() - 1; i >= 0; i--) {
+                        OfflineMap m = LiveMapView.fileMaps.get(i);
+                        if (dest.equals(m.file)) {
+                            m.close();
+                            LiveMapView.fileMaps.remove(i);
+                        }
+                    }
+                
                     LiveMapView.loadFile(c);
                 }
                 if (onFinish != null) onFinish.run();
