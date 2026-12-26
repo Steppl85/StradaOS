@@ -13448,13 +13448,16 @@ public class Main extends Activity {
                 LinearLayout col = new LinearLayout(this);
                 col.setOrientation(LinearLayout.VERTICAL);
                 col.setGravity(Gravity.CENTER_HORIZONTAL);
-                col.setPadding((int) (6 * s), 0, (int) (6 * s), 0);
+                col.setPadding((int) (6 * s), 0, (int) (8 * s), 0);
 
-                TextView dt = tv("", 10.5f, MUTED, true);
+                TextView dt = new TextView(this);
                 dt.setText(dayName);
+                dt.setTextColor(MUTED);
+                dt.setTextSize(TypedValue.COMPLEX_UNIT_PX, 11 * s * FONT);
+                dt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 dt.setGravity(Gravity.CENTER);
-                dt.setMinWidth((int) (24 * s));
-                col.addView(dt);
+                dt.setSingleLine(true);
+                col.addView(dt, new LinearLayout.LayoutParams(-2, -2));
 
                 ImageView ic = icon(Weather.icon(d.code, true), 16);
                 LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams((int) (16 * s), (int) (16 * s));
@@ -13462,15 +13465,20 @@ public class Main extends Activity {
                 ilp.bottomMargin = (int) (2 * s);
                 col.addView(ic, ilp);
 
-                TextView tt = tv("", 11, TEXT, true);
+                TextView tt = new TextView(this);
                 tt.setText(Math.round(d.hi) + "°");
+                tt.setTextColor(TEXT);
+                tt.setTextSize(TypedValue.COMPLEX_UNIT_PX, 11 * s * FONT);
+                tt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 tt.setGravity(Gravity.CENTER);
-                col.addView(tt);
+                tt.setSingleLine(true);
+                col.addView(tt, new LinearLayout.LayoutParams(-2, -2));
 
-                mapWxDays.addView(col);
+                mapWxDays.addView(col, new LinearLayout.LayoutParams(-2, -2));
             }
+            mapWxDays.requestLayout();
+            weatherBox.requestLayout();
         }
-    }
 
 
     // ───────────────────────── panel de ajustes ─────────────────────────
@@ -15054,6 +15062,16 @@ public class Main extends Activity {
                 "Toca para dejar de usarlo", null, new Runnable() { public void run() {
                     prefs.edit().remove("map_file").remove("map_files").apply();
                     LiveMapView.loadFile(Main.this);
+                    showSettings(settingsCat);
+                }});
+        }
+        if (!LiveMapView.fileMaps.isEmpty()) {
+            toggle(off, "Usar el mapa de internet si hay conexión",
+                "Usa el mapa de internet cuando hay señal y el archivo solo sin conexión",
+                prefs.getBoolean("map_file_backup", false), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("map_file_backup", i == 1).apply();
+                    LiveMapView.fileBackup = i == 1;
+                    LiveMapView.redrawAll();
                     showSettings(settingsCat);
                 }});
         }
