@@ -2400,6 +2400,10 @@ Animación con el logo y saludo al arrancar (unos 7 s). Tócala para saltarla	An
 Mostrar barra superior	Obere Leiste anzeigen
 Hora, fecha, clima e íconos arriba (si la ocultas, el clima pasa al mapa)	Uhrzeit, Datum, Wetter und Symbole oben (wenn aus, erscheint das Wetter auf der Karte)
 Ajustes de StradaOS	StradaOS-Einstellungen
+mapa activo	aktive Karte
+mapas activos	aktive Karten
+Usa el mapa de internet cuando hay señal y el archivo solo sin conexión	Bei Internetverbindung wird die Online-Karte genutzt; die Offline-Karten dienen als Backup ohne Netz
+
 
 
 
