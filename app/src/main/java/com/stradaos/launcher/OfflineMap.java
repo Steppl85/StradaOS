@@ -169,7 +169,7 @@ public class OfflineMap {
         if (!coversFast(z, x, y)) return false;
         try {
             Data d = read(z, x, y, 256f);
-            for (W w : d.ways) if (w.kind >= URBAN) return true;
+            for (W w : d.ways) if (w.kind > 0) return true;
             return !d.places.isEmpty();
         } catch (Throwable e) {
             return false;
