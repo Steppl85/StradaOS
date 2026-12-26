@@ -94,8 +94,10 @@ public class LiveMapView extends View {
         for (int i = 0; i < fileMaps.size(); i++) {
             OfflineMap m = fileMaps.get(i);
             if (!m.coversFast(z, x, y)) continue;
-            double dLat = m.centerLat - tLat;
-            double dLon = (m.centerLon - tLon) * Math.cos(Math.toRadians(tLat));
+            double cLat = (m.minLat + m.maxLat) * 0.5;
+            double cLon = (m.minLon + m.maxLon) * 0.5;
+            double dLat = cLat - tLat;
+            double dLon = (cLon - tLon) * Math.cos(Math.toRadians(tLat));
             double dist = dLat * dLat + dLon * dLon;
             if (m == fileMap) dist *= 0.65; // Heimvorteil für die Karte des aktuellen Standorts
             if (dist < bestDist) {
