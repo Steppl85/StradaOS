@@ -15050,13 +15050,13 @@ public class Main extends Activity {
         LiveMapView.loadFile(this);
         int mapCount = LiveMapView.fileMaps.size();
         row(off, "Archivo del mapa", "Un archivo .map (p. ej. colombia.map) en la memoria de la pantalla o en una USB: el mapa se ve sin internet",
-            mapCount == 0 ? I18n.t("Ninguno") : mapCount + " " + I18n.t(mapCount == 1 ? "mapa activo" : "mapas activos"),
+            mapCount == 0 ? I18n.t("Ninguno") : mapCount + " " + I18n.t(mapCount == 1 ? "mapa" : "mapas"),
             new Runnable() { public void run() { pickMapFile(); } });
         for (int i = 0; i < LiveMapView.fileMaps.size(); i++) {
-            final OfflineMap om = LiveMapView.fileMaps.get(i);
-            row(off, om.name, om.describe() + " · Toca para quitar o borrar", "✓",
-                new Runnable() { public void run() { mapFileOptions(om); } });
-        }
+             final OfflineMap om = LiveMapView.fileMaps.get(i);
+             row(off, om.name, om.describe() + " · " + I18n.t("Toca para dejar de usarlo"), "✓",
+                 new Runnable() { public void run() { mapFileOptions(om); } });
+         }
         if (LiveMapView.fileMaps.isEmpty() && LiveMapView.fileErr != null) {
             row(off, I18n.t("No se pudo abrir: " + LiveMapView.fileErr),
                 "Toca para dejar de usarlo", null, new Runnable() { public void run() {
@@ -15065,16 +15065,16 @@ public class Main extends Activity {
                     showSettings(settingsCat);
                 }});
         }
-        if (!LiveMapView.fileMaps.isEmpty()) {
-            toggle(off, "Usar el mapa de internet si hay conexión",
-                "Usa el mapa de internet cuando hay señal y el archivo solo sin conexión",
-                prefs.getBoolean("map_file_backup", false), new IntCb() { public void on(int i) {
-                    prefs.edit().putBoolean("map_file_backup", i == 1).apply();
-                    LiveMapView.fileBackup = i == 1;
-                    LiveMapView.redrawAll();
-                    showSettings(settingsCat);
-                }});
-        }
+         if (!LiveMapView.fileMaps.isEmpty()) {
+             toggle(off, "Usar el mapa de internet si hay conexión",
+                 "Con internet se usa el mapa de internet y este archivo queda de respaldo para cuando no haya señal",
+                 prefs.getBoolean("map_file_backup", false), new IntCb() { public void on(int i) {
+                     prefs.edit().putBoolean("map_file_backup", i == 1).apply();
+                     LiveMapView.fileBackup = i == 1;
+                     LiveMapView.redrawAll();
+                     showSettings(settingsCat);
+                 }});
+         }
         row(off, "Descargar un mapa", "Elige tu país: se descarga gratis de OpenStreetMap (mapsforge) y se usa sin internet", null,
             new Runnable() { public void run() {
                 if (MapDownload.running || MapDownload.paused(Main.this)) downloadOptions(); else chooseMapToDownload("");
