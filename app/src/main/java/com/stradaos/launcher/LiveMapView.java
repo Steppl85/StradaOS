@@ -72,6 +72,26 @@ public class LiveMapView extends View {
     // ── mapa sin conexión (archivo .map), compartido entre vistas ──
     static OfflineMap fileMap;
     static String fileErr;
+
+    // Block hinzugefügt
+    static final java.util.List<OfflineMap> fileMaps = new java.util.ArrayList<OfflineMap>();
+
+    static OfflineMap fileFor(double lat, double lon) {
+        if (Double.isNaN(lat) || Double.isNaN(lon)) return fileMaps.isEmpty() ? null : fileMaps.get(0);
+        for (int i = 0; i < fileMaps.size(); i++) {
+            if (fileMaps.get(i).contains(lat, lon)) return fileMaps.get(i);
+        }
+        return null;
+    }
+
+    static OfflineMap tileFileMap(int z, int x, int y) {
+        for (int i = 0; i < fileMaps.size(); i++) {
+            if (fileMaps.get(i).coversFast(z, x, y)) return fileMaps.get(i);
+        }
+        return null;
+    }
+    // BIs hierher neu
+    
     // 2.49 (#126): al encender el carro, la memoria o la USB del .map a veces todavía no está lista y abrirlo falla; antes
     // no se volvía a intentar hasta entrar a Ajustes → Mapa. Ahora se reintenta solo (3 s, 6 s, 10 s… hasta ~5 min) y
     // las vistas del mapa se redibujan al lograrlo.
@@ -110,27 +130,57 @@ public class LiveMapView extends View {
     }
 
     /** Abre (o cierra) el mapa sin conexión según el ajuste «map_file». */
-    static void loadFile(Context c) {
-        if (Canal.PLAY) Store.init(c);
-        String p = c.getSharedPreferences("launcher", 0).getString("map_file", "");
-        if (p.length() == 0) {
-            if (fileMap != null) { fileMap.close(); mem.evictAll(); labelMem.evictAll(); }
-            fileMap = null; fileErr = null; fileTries = 0;
+    static void loadFile(Context ctx) {
+        if (Canal.PLAY) Store.init(ctx);
+        android.content.SharedPreferences sp = ctx.getSharedPreferences("launcher", 0);
+        String raw = sp.getString("map_files", sp.getString("map_file", ""));
+        java.util.LinkedHashSet<String> want = new java.util.LinkedHashSet<String>();
+        for (String line : raw.split("\n")) {
+            String t = line.trim();
+            if (t.length() > 0) want.add(t);
+        }
+        if (want.isEmpty()) {
+            for (int i = 0; i < fileMaps.size(); i++) fileMaps.get(i).close();
+            fileMaps.clear();
+            mem.evictAll();
+            labelMem.evictAll();
+            fileMap = null;
+            fileErr = null;
+            fileTries = 0;
             return;
         }
-        if (fileMap != null && fileMap.id.equals(p)) return;
-        if (fileMap != null) fileMap.close();
-        mem.evictAll();   // otro archivo: lo ya dibujado no sirve
-        labelMem.evictAll();
-        fileMap = null;
-        try {
-            fileMap = Canal.PLAY && Store.isContent(p) ? OfflineMap.open(android.net.Uri.parse(p)) : OfflineMap.open(new File(p));
-            fileErr = null;
-        } catch (Throwable e) {
-            fileErr = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-            fileRetry(c);
+        boolean changed = false;
+        for (int i = fileMaps.size() - 1; i >= 0; i--) {
+            OfflineMap m = fileMaps.get(i);
+            if (!want.contains(m.id)) {
+                m.close();
+                fileMaps.remove(i);
+                changed = true;
+            }
         }
+        fileErr = null;
+        for (String id : want) {
+            boolean already = false;
+            for (int i = 0; i < fileMaps.size(); i++) if (fileMaps.get(i).id.equals(id)) { already = true; break; }
+            if (already) continue;
+            try {
+                OfflineMap opened = Canal.PLAY && Store.isContent(id)
+                        ? OfflineMap.open(android.net.Uri.parse(id))
+                        : OfflineMap.open(new File(id));
+                fileMaps.add(opened);
+                changed = true;
+            } catch (Throwable ex) {
+                fileErr = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
+                fileRetry(ctx);
+            }
+        }
+        if (changed) {
+            mem.evictAll();
+            labelMem.evictAll();
+        }
+        fileMap = fileMaps.isEmpty() ? null : fileMaps.get(0);
     }
+
 
     // ── «Explorar» (2.35) ──
     /** Avisa al entrar o salir de «Explorar» (Carbono esconde el reproductor y el clima flotantes). */
@@ -176,6 +226,7 @@ public class LiveMapView extends View {
     }
     private final HashSet<Long> pending = new HashSet<Long>();
     private final HashSet<Long> failed = new HashSet<Long>();
+    private final java.util.HashMap<Long, OfflineMap> reqMaps = new java.util.HashMap<Long, OfflineMap>();
     private final LinkedList<Long> queue = new LinkedList<Long>();
     private int workers;
 
@@ -718,9 +769,9 @@ public class LiveMapView extends View {
 
     /** ¿La posición actual se dibuja desde el mapa sin conexión? */
     public boolean usingFile() {
-        OfflineMap f = fileMap;
-        return f != null && !netFirst() && !Double.isNaN(tLat) && f.contains(tLat, tLon);
+        return !netFirst() && !Double.isNaN(tLat) && fileFor(tLat, tLon) != null;
     }
+
 
     // ── 2.49: «Usar el mapa de internet si hay conexión» (map_file_backup) ──
     // Apagado (de fábrica) = como siempre: dentro del área del .map se usa el archivo. Encendido = con internet se usa el
@@ -747,10 +798,11 @@ public class LiveMapView extends View {
     }
 
     boolean netFirst() {
-        if (!fileBackup || fileMap == null) return false;
+        if (!fileBackup || fileMaps.isEmpty()) return false;
         checkOnlineRecovery();
         return netNow && !netOffline;
     }
+
 
     /** Mapa claro → estilo oscuro (invierte y gira el tono 180°, como el "modo noche" de muchos mapas). */
     /** Modo oscuro para mapas claros: invierte, gira el tono 180° (el agua sigue azul, los parques verdes,
@@ -879,6 +931,8 @@ public class LiveMapView extends View {
 
     public void setPosition(double la, double lo, float br, float speedKmh) {
         long now = SystemClock.uptimeMillis();
+        OfflineMap curFm = fileFor(la, lo);
+        if (curFm != null) fileMap = curFm;
         step(now);
         boolean snap = Double.isNaN(dLat) || now - lastFixAt > 5000
                 || Math.abs(la - dLat) > 0.003 || Math.abs(lo - dLon) > 0.003;   // ~300 m: salto, no movimiento
@@ -1222,10 +1276,15 @@ public class LiveMapView extends View {
     }
 
     private int maxZoom() {
-        OfflineMap fm = netFirst() ? null : fileMap;
-        if (fm != null && (exploring ? fm.contains(lat(eY), lon(eX)) : !Double.isNaN(dLat) && fm.contains(dLat, dLon))) return 18;
+        if (!netFirst() && !fileMaps.isEmpty()) {
+            double la = exploring ? lat(eY) : dLat;
+            double lo = exploring ? lon(eX) : dLon;
+            if (!Double.isNaN(la) && fileFor(la, lo) != null) return 18;
+        }
         return MAXZ[provider];
     }
+
+
 
     static double wx(double lon) { return (lon + 180.0) / 360.0; }
     static double wy(double lat) {
@@ -1554,8 +1613,11 @@ public class LiveMapView extends View {
                     dst.set(Math.round(left), Math.round(top), Math.round(left + ts) + 1, Math.round(top + ts) + 1);
                     tiles++;
                     // explorando lejos (zoom < 9) el archivo no se dibuja: serían teselas enormes y lentas
-                    boolean fromFile = fm != null && (!ex || lv >= 9) && fm.coversFast(lv, wx, ty);
-                    Bitmap b = get(lv, wx, ty, fromFile ? L_FILE : L_BASE, ask);   // al cambiar el zoom, solo de memoria
+                    OfflineMap tileFm = (netFirst() || (ex && lv < 9)) ? null : tileFileMap(lv, wx, ty);
+                    boolean fromFile = tileFm != null;
+                    int filePv = fromFile ? (tileFm.id.hashCode() & 7) : provider;
+                    Bitmap b = getKeyed(key(fromFile ? L_FILE : L_BASE, fromFile ? filePv : provider, lv, wx, ty), ask, tileFm);
+
                     if (b != null) {
                         tile.setFilterBitmap(rot || tilted || b.getWidth() != dst.width());
                         Paint tp = tile;
@@ -1756,13 +1818,14 @@ public class LiveMapView extends View {
 
     /** Tesela que ya está en memoria (si no está, no la pide). */
     private Bitmap peek(OfflineMap fm, int z, int x, int y) {
-        boolean f = fm != null && fm.coversFast(z, x, y);
-        return get(z, x, y, f ? L_FILE : L_BASE, false);
+        OfflineMap tileFm = netFirst() ? null : tileFileMap(z, x, y);
+        int pv = tileFm != null ? (tileFm.id.hashCode() & 7) : provider;
+        return getKeyed(key(tileFm != null ? L_FILE : L_BASE, pv, z, x, y), false, tileFm);
     }
 
     /** Mientras cambia el zoom: pide ya las teselas del nivel nuevo que se verán al terminar. */
     private void prefetch(OfflineMap fm, double fx, double fy, int lv, float cx, float cy, float w, float h, boolean rot) {
-        double m = Math.pow(2, zoom - lv), gx = fx * m, gy = fy * m;   // posición en teselas del nivel nuevo
+        double m = Math.pow(2, zoom - lv), gx = fx * m, gy = fy * m;
         int n = 1 << zoom;
         int[] r = range(gx, gy, 256 * s, cx, cy, w, h, rot);
         for (int tx = r[0]; tx <= r[1]; tx++) {
@@ -1773,9 +1836,10 @@ public class LiveMapView extends View {
                     if (!inQuad(cx + (float) ((tx - gx) * ts1) + ts1 / 2f, cy + (float) ((ty - gy) * ts1) + ts1 / 2f, ts1 * 0.71f)) continue;
                 }
                 int wx = ((tx % n) + n) % n;
-                boolean f = fm != null && fm.coversFast(zoom, wx, ty);
-                get(zoom, wx, ty, f ? L_FILE : L_BASE, true);
-                if (!f && LABELS[provider] != null) get(zoom, wx, ty, L_LABELS, true);
+                OfflineMap tileFm = netFirst() ? null : tileFileMap(zoom, wx, ty);
+                int pv = tileFm != null ? (tileFm.id.hashCode() & 7) : provider;
+                getKeyed(key(tileFm != null ? L_FILE : L_BASE, pv, zoom, wx, ty), true, tileFm);
+                if (tileFm == null && LABELS[provider] != null) get(zoom, wx, ty, L_LABELS, true);
             }
         }
     }
@@ -2310,19 +2374,28 @@ public class LiveMapView extends View {
     }
 
     private Bitmap getKeyed(long k, boolean ask) {
+        return getKeyed(k, ask, null);
+    }
+
+    private Bitmap getKeyed(long k, boolean ask, OfflineMap tileFm) {
         Bitmap b = mem.get(k);
         if (b != null || !ask) return b;
         synchronized (queue) {
             if (!pending.contains(k) && !failed.contains(k)) {
                 pending.add(k);
+                if (tileFm != null) reqMaps.put(k, tileFm);
                 queue.addFirst(k);
-                // explorando se piden muchas teselas seguidas: las más viejas (ya fuera de la vista) se descartan
-                while (queue.size() > 64) pending.remove(queue.removeLast());
+                while (queue.size() > 64) {
+                    long old = queue.removeLast();
+                    pending.remove(old);
+                    reqMaps.remove(old);
+                }
                 if (workers < 2) { workers++; new Thread(worker).start(); }
             }
         }
         return null;
     }
+
 
     private int trafficEpochPv() {
         return (int) ((trafficGen + (System.currentTimeMillis() / TRAFFIC_TTL_MS)) & 7L);
@@ -2383,14 +2456,18 @@ public class LiveMapView extends View {
                 int x = (int) (k >>> 24) & 0xFFFFFF, y = (int) k & 0xFFFFFF;
                 try {
                     if (layer == L_FILE) {
-                        OfflineMap fm = fileMap;
+                        OfflineMap fm;
+                        synchronized (queue) { fm = reqMaps.remove(k); }
+                        if (fm == null) fm = tileFileMap(z, x, y);
                         if (fm != null) {
-                            if (k < 0) {   // PR #107: nombres aparte, para dibujarlos al derecho
+                            if (k < 0) {
                                 OfflineMap.RenderResult rr = fm.renderWithLabels(z, x, y, fileTile, Main.MAP_LIGHT, bright, MapStyle.now());
                                 labelMem.put(labelKey(z, x, y), rr.labels);
                                 b = rr.bitmap;
                             } else b = fm.render(z, x, y, fileTile, Main.MAP_LIGHT, bright, MapStyle.now());
                         }
+                    }
+
                     } else if (layer == L_TRAFFIC) {
                         b = fetchTrafficTile(z, x, y);
                         if (b != null) b = enhanceTraffic(b);
