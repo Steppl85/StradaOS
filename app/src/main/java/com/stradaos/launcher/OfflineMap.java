@@ -169,12 +169,13 @@ public class OfflineMap {
         if (!coversFast(z, x, y)) return false;
         try {
             Data d = read(z, x, y, 256f);
-            for (W w : d.ways) if (w.kind > 0) return true;
+            for (W w : d.ways) if (w.kind >= ROAD) return true;
             return !d.places.isEmpty();
         } catch (Throwable e) {
             return false;
         }
     }
+
 
 
     /** ¿El punto está dentro del área del archivo? */
@@ -791,6 +792,7 @@ public class OfflineMap {
     }
 
     /** PR #107: la geometría en el mapa de bits y los nombres aparte (para dibujarlos al derecho en la pantalla). */
+    /** PR #107: la geometría en el mapa de bits y los nombres aparte (para dibujarlos al derecho en la pantalla). */
     RenderResult renderWithLabels(int z, int x, int y, int size, boolean light, int bright, int style) throws IOException {
         long t0 = System.currentTimeMillis();
         Data d = read(z, x, y, size);
@@ -802,10 +804,23 @@ public class OfflineMap {
         return new RenderResult(bmp, labels);
     }
 
+    void renderOverlay(Bitmap target, int z, int x, int y, int size, boolean light, int bright, int style, boolean withLabels) throws IOException {
+        Data d = read(z, x, y, size);
+        Palette pal = palette(light, bright, style);
+        Canvas c = new Canvas(target);
+        drawWaysOn(c, d, z, size, pal, false);
+        if (withLabels) drawLabels(c, d, z, size, size / 256f, pal);
+    }
+
     private Bitmap renderGeometry(Data d, int z, int size, Palette pal) {
         Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565);
         Canvas c = new Canvas(bmp);
-        c.drawColor(pal.land);
+        drawWaysOn(c, d, z, size, pal, true);
+        return bmp;
+    }
+
+    private void drawWaysOn(Canvas c, Data d, int z, int size, Palette pal, boolean fillBg) {
+        if (fillBg) c.drawColor(pal.land);
         float k = size / 256f;
         float zf = (float) Math.pow(2, (z - 16) * 0.8);
 
@@ -817,8 +832,9 @@ public class OfflineMap {
         line.setStrokeJoin(Paint.Join.ROUND);
         Path path = new Path();
 
-        // áreas y líneas que no son vías, en orden de tipo
-        int[] order = {SEA, LAND, URBAN, GREEN, FOREST, WATER, RIVER, STREAM, BUILDING, RAIL};
+        int[] order = fillBg
+                ? new int[]{SEA, LAND, URBAN, GREEN, FOREST, WATER, RIVER, STREAM, BUILDING, RAIL}
+                : new int[]{URBAN, GREEN, FOREST, WATER, RIVER, STREAM, BUILDING, RAIL};
         for (int kind : order) {
             for (W w : d.ways) {
                 if (w.kind != kind) continue;
@@ -827,7 +843,7 @@ public class OfflineMap {
                     fill.setColor(kind == SEA || kind == WATER ? pal.sea : kind == LAND ? pal.land : kind == URBAN ? pal.urban
                             : kind == GREEN ? pal.green : kind == FOREST ? pal.forest : pal.building);
                     path.reset();
-                    path.setFillType(Path.FillType.EVEN_ODD);   // el primer anillo es el exterior; los demás, huecos
+                    path.setFillType(Path.FillType.EVEN_ODD);
                     for (float[] p : w.pts) addPoly(path, p, true);
                     c.drawPath(path, fill);
                 } else {
@@ -845,7 +861,6 @@ public class OfflineMap {
             }
         }
 
-        // vías: por capa (túneles abajo, puentes arriba); en cada capa, bordes y luego relleno, de menor a mayor
         ArrayList<W> roads = new ArrayList<W>();
         for (W w : d.ways) if (w.kind >= ROAD) roads.add(w);
         java.util.Collections.sort(roads, new java.util.Comparator<W>() {
@@ -861,7 +876,7 @@ public class OfflineMap {
                     int rc = w.kind - ROAD;
                     float wd = Math.max(rc <= 1 ? 0.8f : 1.1f, ROAD_W[rc] * k * zf * pal.wk);
                     if (pass == 0) {
-                        if (rc == 0) continue;   // las trochas van sin borde
+                        if (rc == 0) continue;
                         line.setColor(pal.casing);
                         line.setStrokeWidth(wd + Math.max(1.2f, 1.6f * k * pal.hk));
                     } else {
@@ -877,8 +892,8 @@ public class OfflineMap {
             i = j;
         }
         line.setAlpha(255);
-        return bmp;
     }
+
 
     /** PR #107 (small2cats): nombres de calles (hasta 2 tramos por nombre), lugares, POI y parques de la tesela, en 0..1. */
     private TileLabels buildTileLabels(Data d, int z, int size) {
