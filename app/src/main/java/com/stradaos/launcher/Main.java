@@ -11689,7 +11689,7 @@ public class Main extends Activity {
 
     private void setChoicewayVolume(int targetVol, int delta, AudioManager am) {
         try {
-            // 1. Exakten Wert in Choiceways SysVarProvider schreiben (keyname="SYS_SYS_VOL")
+            // 1. Exakten Wert in Choiceways SysVarProvider speichern (keyname="SYS_SYS_VOL")
             ContentValues cv = new ContentValues();
             cv.put("keyname", "SYS_SYS_VOL");
             cv.put("keyvalue", String.valueOf(targetVol));
@@ -11703,35 +11703,29 @@ public class Main extends Activity {
                 getContentResolver().insert(CHOICEWAY_SYSVAR_URI, cv);
             }
 
-            // 2. Choiceway EventCenter über Lautstärkeänderung & MCU-Step informieren
-            Intent volEvt = new Intent("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_EVT");
-            volEvt.setPackage("com.szchoiceway.eventcenter");
-            volEvt.putExtra("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_EVT_TRA", targetVol);
-            volEvt.putExtra("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_SHOW_VOL_WND", false);
-            sendBroadcast(volEvt);
-
-            // 3. Fallback über ZXW_SYS_KEY (falls MCU nur Step-Events verarbeitet)
+            // 2. MCU-Lautstärke über ZXW_SYS_KEY schrittweise setzen (ohne setPackage, damit Statusleiste es sieht!)
             if (delta != 0) {
                 int steps = Math.abs(delta);
                 String keyAction = (delta > 0) ? "ZXW_KEY_VOL_ADD" : "ZXW_KEY_VOL_SUB";
                 for (int s = 0; s < steps; s++) {
                     Intent keyIntent = new Intent("com.szchoiceway.eventcenter.EventUtils.ZXW_SYS_KEY");
-                    keyIntent.setPackage("com.szchoiceway.eventcenter");
                     keyIntent.putExtra("EVT_KEY_EVENT", keyAction);
                     keyIntent.putExtra("ZXW_SYS_KEY_EVT", keyAction);
                     sendBroadcast(keyIntent);
                 }
             }
-        } catch (Throwable ignored) { }
 
-        // 4. Android STREAM_MUSIC synchron halten
-        if (am != null) {
-            try {
-                int maxAndroid = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                int scaledAndroid = Math.min(maxAndroid, Math.max(1, Math.round(targetVol * maxAndroid / 30f)));
-                am.setStreamVolume(AudioManager.STREAM_MUSIC, scaledAndroid, 0);
-            } catch (Throwable ignored) { }
-        }
+            // 3. Choiceway Statusleiste & EventCenter über den aktuellen Lautstärkewert informieren
+            Intent curVolEvt = new Intent("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_CUR_MIAN_VOL_EVT");
+            curVolEvt.putExtra("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_CUR_MAIN_VOL_EVT_DATA", targetVol);
+            curVolEvt.putExtra("ZXW_VOL_EXTRA", targetVol);
+            sendBroadcast(curVolEvt);
+
+            Intent mainVolEvt = new Intent("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_EVT");
+            mainVolEvt.putExtra("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_EVT_TRA", targetVol);
+            mainVolEvt.putExtra("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_SHOW_VOL_WND", false);
+            sendBroadcast(mainVolEvt);
+        } catch (Throwable ignored) { }
     }
 
     private void updateSpeedVolume(float kmh, boolean valid) {
