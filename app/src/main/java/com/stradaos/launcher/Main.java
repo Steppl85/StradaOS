@@ -11784,57 +11784,6 @@ public class Main extends Activity {
     }
 
 
-    private void updateSpeedVolume(float kmh, boolean valid) {
-        int stepKmh = prefs.getInt("sdvc_step_kmh", 10);   // Standard: +1 pro 10 km/h (0 = Aus)
-        int maxBoost = prefs.getInt("sdvc_max_boost", 10); // Standard-Deckelung: max. +10 Stufen
-        if (stepKmh <= 0 || maxBoost <= 0) {
-            sdvcBaseVol = -1;
-            sdvcLastAppliedVol = -1;
-            sdvcCurrentBoost = 0;
-            updateSdvcPill();
-            return;
-        }
-        try {
-            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            int curVol = getChoicewayVolume(am);
-            // Choiceway-Lautstärke geht meistens von 0 bis 30 (oder 0 bis 40)
-            int maxVol = (detectedChoicewayKey != null) ? 30 : ((am != null) ? am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) : 30);
-
-            // Stummschaltung respektieren
-            if (curVol <= 0) {
-                sdvcBaseVol = 0;
-                sdvcLastAppliedVol = 0;
-                sdvcCurrentBoost = 0;
-                updateSdvcPill();
-                return;
-            }
-
-            // Basis-Lautstärke merken oder manuelle Lenkrad-/Regler-Änderung übernehmen
-            if (sdvcBaseVol < 0 || curVol != sdvcLastAppliedVol) {
-                sdvcBaseVol = Math.max(1, curVol - sdvcCurrentBoost);
-            }
-
-            int targetBoost = 0;
-            float minKmh = Math.min(10f, stepKmh);
-            if (valid && kmh >= minKmh) {
-                float hyst = Math.min(3f, stepKmh * 0.4f);
-                float effectiveKmh = (sdvcCurrentBoost > 0) ? (kmh + hyst) : kmh;
-                targetBoost = (int) (effectiveKmh / stepKmh);
-                targetBoost = Math.min(maxBoost, Math.max(0, targetBoost));
-            }
-
-            int targetVol = Math.min(maxVol, Math.max(1, sdvcBaseVol + targetBoost));
-            if (targetVol != curVol) {
-                setChoicewayVolume(targetVol, am);
-                updateCardsVol();
-            }
-            sdvcCurrentBoost = targetBoost;
-            sdvcLastAppliedVol = targetVol;
-            updateSdvcPill();
-        } catch (Throwable ignored) { }
-    }
-
-
     private View.OnClickListener mediaClick(final int code) {
         return new View.OnClickListener() {
             public void onClick(View v) {
