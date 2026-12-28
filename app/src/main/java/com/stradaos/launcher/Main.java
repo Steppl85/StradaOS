@@ -2466,6 +2466,12 @@ public class Main extends Activity {
     private final LocationListener odoListener = new LocationListener() {
         public void onLocationChanged(Location l) {
             try { odoStep(l); } catch (Throwable ignored) { }
+            try {
+                // Nur ausführen, wenn StradaOS im Hintergrund ist (z. B. Waze/DAB-Z im Vollbild)
+                if (!front && validLoc(l)) {
+                    float kmh = l.hasSpeed() ? l.getSpeed() * 3.6f : 0f;
+                    updateSpeedVolume(kmh >= 2f ? kmh : 0f, true);
+                }
         }
         public void onStatusChanged(String p, int st, Bundle e) { }
         public void onProviderEnabled(String p) { }
@@ -2917,6 +2923,7 @@ public class Main extends Activity {
 
     /** El odómetro estimado se necesita para el aceite o para alguna tarea por kilómetros. */
     private boolean odoNeeded() {
+        if (prefs != null && prefs.getInt("sdvc_step_kmh", 10) > 0) return true;
         if (oilOn()) return true;
         for (org.json.JSONObject o : maint()) if (o.optDouble("km", 0) > 0) return true;
         return false;
@@ -4430,6 +4437,15 @@ public class Main extends Activity {
         final float dx = (audW - 248) / 2, dy = (cardH - 380) / 2;
         final TextView audioLbl = tv("AUDIO", 11, MUTED, true);
         placeWrap(card, audioLbl, 18, 14);
+        
+        // NEU: Pille für geschwindigkeitsabhängige Lautstärkeanhebung
+        sdvcPillTv = tv("", 10.5f, RED, true);
+        sdvcPillTv.setBackground(round(RED_DARK, 8));
+        sdvcPillTv.setPadding((int) (7 * s), (int) (2 * s), (int) (7 * s), (int) (2 * s));
+        sdvcPillTv.setVisibility(View.GONE);
+        placeWrap(card, sdvcPillTv, 68, 12);
+        updateSdvcPill();
+        
         sourceTv = tv("", 11, RED, true);
         sourceTv.setGravity(Gravity.RIGHT);
         sourceTv.setSingleLine(true);
@@ -11580,6 +11596,7 @@ public class Main extends Activity {
         if (ppanel != null) ppanel.setSpeed(kmh < 2 ? 0 : conv, ok);
         try { speedWarn(ok && kmh >= 2 ? conv : 0); } catch (Throwable ignored) { }
         try { limitCheck(ok && kmh >= 2 ? conv : 0); } catch (Throwable ignored) { }
+        try { updateSpeedVolume(ok && kmh >= 2 ? kmh : 0, ok); } catch (Throwable ignored) { }
         if (speedTv == null) return;
         float v = conv;
         speedTv.setText(ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--");
@@ -11600,6 +11617,73 @@ public class Main extends Activity {
         gpsTv.setText(fromObd ? "OBD" : ok ? "GPS" : I18n.t(gs == 1 ? "Sin permiso" : gs == 2 ? "GPS apagado" : "Buscando GPS"));
         gpsDot.setBackground(round(ok ? 0xFF3DDC84 : MUTED, 4));
         updateMapTag();
+    }
+
+        // ── Geschwindigkeitsabhängige Lautstärke (SDVC) ──
+    private int sdvcBaseVol = -1;
+    private int sdvcLastAppliedVol = -1;
+    private int sdvcCurrentBoost = 0;
+    private TextView sdvcPillTv;
+
+    private void updateSdvcPill() {
+        if (sdvcPillTv == null) return;
+        if (sdvcCurrentBoost > 0) {
+            sdvcPillTv.setText("🔊 +" + sdvcCurrentBoost);
+            sdvcPillTv.setVisibility(View.VISIBLE);
+        } else {
+            sdvcPillTv.setVisibility(View.GONE);
+        }
+    }
+
+    private void updateSpeedVolume(float kmh, boolean valid) {
+        int stepKmh = prefs.getInt("sdvc_step_kmh", 10);   // Standard: +1 pro 10 km/h (0 = Aus)
+        int maxBoost = prefs.getInt("sdvc_max_boost", 10); // Standard-Deckelung: max. +10 Stufen
+        if (stepKmh <= 0 || maxBoost <= 0) {
+            sdvcBaseVol = -1;
+            sdvcLastAppliedVol = -1;
+            sdvcCurrentBoost = 0;
+            updateSdvcPill();
+            return;
+        }
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null) return;
+            int curVol = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+
+            // Stummschaltung respektieren
+            if (curVol == 0) {
+                sdvcBaseVol = 0;
+                sdvcLastAppliedVol = 0;
+                sdvcCurrentBoost = 0;
+                updateSdvcPill();
+                return;
+            }
+
+            // Basis-Lautstärke merken oder manuelle Lenkrad-/Regler-Änderung übernehmen
+            if (sdvcBaseVol < 0 || curVol != sdvcLastAppliedVol) {
+                sdvcBaseVol = Math.max(1, curVol - sdvcCurrentBoost);
+            }
+
+            int targetBoost = 0;
+            float minKmh = Math.min(10f, stepKmh);
+            if (valid && kmh >= minKmh) {
+                // Dynamische Hysterese: 2 km/h bei 5er-Schritten, sonst 3 km/h Puffer beim Absenken
+                float hyst = Math.min(3f, stepKmh * 0.4f);
+                float effectiveKmh = (sdvcCurrentBoost > 0) ? (kmh + hyst) : kmh;
+                targetBoost = (int) (effectiveKmh / stepKmh);
+                targetBoost = Math.min(maxBoost, Math.max(0, targetBoost));
+            }
+
+            int targetVol = Math.min(maxVol, Math.max(1, sdvcBaseVol + targetBoost));
+            if (targetVol != curVol) {
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0);
+                updateCardsVol();
+            }
+            sdvcCurrentBoost = targetBoost;
+            sdvcLastAppliedVol = targetVol;
+            updateSdvcPill();
+        } catch (Throwable ignored) { }
     }
 
     private View.OnClickListener mediaClick(final int code) {
@@ -15647,6 +15731,52 @@ public class Main extends Activity {
         LinearLayout ma = section(body, "App de música");
         row(ma, "App de música preferida", "Se abre al tocar el reproductor del inicio", autoLabel("music_app", MUSIC_PKGS, "Toca para elegir"),
             new Runnable() { public void run() { pickFor("music_app", "Música"); } });
+
+        LinearLayout sdvc = section(body, "Lautstärke & Geschwindigkeit");
+        final int[] sdvcSteps = {0, 5, 10, 15, 20, 25, 30};
+        String[] sdvcLabels = {
+            "Aus",
+            "+1 pro 5 km/h",
+            "+1 pro 10 km/h (Standard)",
+            "+1 pro 15 km/h",
+            "+1 pro 20 km/h",
+            "+1 pro 25 km/h",
+            "+1 pro 30 km/h"
+        };
+        int curStep = prefs.getInt("sdvc_step_kmh", 10);
+        int selStep = 2; // Index 2 = 10 km/h
+        for (int i = 0; i < sdvcSteps.length; i++) if (sdvcSteps[i] == curStep) selStep = i;
+        choice(sdvc, "Geschwindigkeitsabhängige Lautstärke", "Erhöht die Medienlautstärke automatisch bei steigender Geschwindigkeit",
+            sdvcLabels, selStep, new IntCb() {
+                public void on(int i) {
+                    prefs.edit().putInt("sdvc_step_kmh", sdvcSteps[i]).apply();
+                    sdvcBaseVol = -1;
+                    startOdo(); // Startet/stoppt den Hintergrund-GPS-Listener sofort
+                    showSettings(settingsCat);
+                }
+            });
+
+        // Deckelung nur anzeigen, wenn die Regelung aktiv ist
+        if (curStep > 0) {
+            final int[] maxOpts = new int[20];
+            String[] maxLabels = new String[20];
+            int curMax = prefs.getInt("sdvc_max_boost", 10);
+            int selMax = 9; // Index 9 = +10
+            for (int i = 0; i < 20; i++) {
+                maxOpts[i] = i + 1;
+                maxLabels[i] = "Maximal +" + (i + 1) + (i + 1 == 10 ? " (Standard)" : "");
+                if (maxOpts[i] == curMax) selMax = i;
+            }
+            choice(sdvc, "Maximale Anhebung (Deckelung)", "Begrenzt, um wie viele Stufen die Lautstärke höchstens angehoben wird",
+                maxLabels, selMax, new IntCb() {
+                    public void on(int i) {
+                        prefs.edit().putInt("sdvc_max_boost", maxOpts[i]).apply();
+                        showSpeed();
+                        showSettings(settingsCat);
+                    }
+                });
+        }
+        
         LinearLayout c = section(body, "Pista en reproducción");
         // Play pide que la accesibilidad sea solo para personas con discapacidad: en esa versión no va (manifiesto de Play)
         if (!Canal.PLAY) row(c, "Carátula de Android Auto", "Lee la notificación de Open Headunit (accesibilidad)", NotifArt.running ? "Activada" : "Desactivada",
