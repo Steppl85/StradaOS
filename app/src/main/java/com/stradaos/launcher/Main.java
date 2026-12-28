@@ -2472,6 +2472,7 @@ public class Main extends Activity {
                     float kmh = l.hasSpeed() ? l.getSpeed() * 3.6f : 0f;
                     updateSpeedVolume(kmh >= 2f ? kmh : 0f, true);
                 }
+            } catch (Throwable ignored) { }
         }
         public void onStatusChanged(String p, int st, Bundle e) { }
         public void onProviderEnabled(String p) { }
