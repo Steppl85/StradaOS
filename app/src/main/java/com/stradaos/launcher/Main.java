@@ -5,6 +5,8 @@ import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -11636,6 +11638,67 @@ public class Main extends Activity {
         }
     }
 
+    //Choiceway Lautstärke
+    
+    private static final Uri CHOICEWAY_SYSVAR_URI = Uri.parse("content://com.szchoiceway.providers.settings/sysvar");
+    private static final String[] CHOICEWAY_VOL_KEYS = {"MCU_VOLUME", "CarVolume", "Volume", "SYS_VOLUME"};
+    private String detectedChoicewayKey = null;
+
+    private int getChoicewayVolume(AudioManager am) {
+        try {
+            ContentResolver cr = getContentResolver();
+            String[] keysToTry = (detectedChoicewayKey != null) ? new String[]{detectedChoicewayKey} : CHOICEWAY_VOL_KEYS;
+            for (String key : keysToTry) {
+                Cursor c = null;
+                try {
+                    c = cr.query(CHOICEWAY_SYSVAR_URI, new String[]{"value"}, "name=?", new String[]{key}, null);
+                    if (c != null && c.moveToFirst()) {
+                        String val = c.getString(0);
+                        if (val != null && !val.isEmpty()) {
+                            detectedChoicewayKey = key;
+                            return Integer.parseInt(val.trim());
+                        }
+                    }
+                } catch (Throwable ignored) {
+                } finally {
+                    if (c != null) try { c.close(); } catch (Throwable ignored) { }
+                }
+            }
+        } catch (Throwable ignored) { }
+        return (am != null) ? am.getStreamVolume(AudioManager.STREAM_MUSIC) : 0;
+    }
+
+    private void setChoicewayVolume(int targetVol, AudioManager am) {
+        boolean cwApplied = false;
+        try {
+            if (detectedChoicewayKey != null) {
+                ContentValues cv = new ContentValues();
+                cv.put("value", String.valueOf(targetVol));
+                int rows = getContentResolver().update(CHOICEWAY_SYSVAR_URI, cv, "name=?", new String[]{detectedChoicewayKey});
+                if (rows > 0) cwApplied = true;
+            }
+            // Zusätzlich Choiceway EventCenter Broadcasts senden, damit MCU + obere Leiste sofort reagieren
+            String[] actions = {
+                "com.szchoiceway.eventcenter.EventUtils.ZXW_SET_VOLUME",
+                "com.szchoiceway.action.SET_VOLUME",
+                "ZXW_SET_VOLUME"
+            };
+            for (String act : actions) {
+                Intent i = new Intent(act);
+                i.setPackage("com.szchoiceway.eventcenter");
+                i.putExtra("volume", targetVol);
+                i.putExtra("value", targetVol);
+                i.putExtra("val", targetVol);
+                sendBroadcast(i);
+            }
+        } catch (Throwable ignored) { }
+
+        // Fallback / Synchronisation auf Android STREAM_MUSIC
+        if (!cwApplied && am != null) {
+            try { am.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0); } catch (Throwable ignored) { }
+        }
+    }
+
     private void updateSpeedVolume(float kmh, boolean valid) {
         int stepKmh = prefs.getInt("sdvc_step_kmh", 10);   // Standard: +1 pro 10 km/h (0 = Aus)
         int maxBoost = prefs.getInt("sdvc_max_boost", 10); // Standard-Deckelung: max. +10 Stufen
@@ -11648,12 +11711,12 @@ public class Main extends Activity {
         }
         try {
             AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            if (am == null) return;
-            int curVol = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-            int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            int curVol = getChoicewayVolume(am);
+            // Choiceway-Lautstärke geht meistens von 0 bis 30 (oder 0 bis 40)
+            int maxVol = (detectedChoicewayKey != null) ? 30 : ((am != null) ? am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) : 30);
 
             // Stummschaltung respektieren
-            if (curVol == 0) {
+            if (curVol <= 0) {
                 sdvcBaseVol = 0;
                 sdvcLastAppliedVol = 0;
                 sdvcCurrentBoost = 0;
@@ -11669,7 +11732,6 @@ public class Main extends Activity {
             int targetBoost = 0;
             float minKmh = Math.min(10f, stepKmh);
             if (valid && kmh >= minKmh) {
-                // Dynamische Hysterese: 2 km/h bei 5er-Schritten, sonst 3 km/h Puffer beim Absenken
                 float hyst = Math.min(3f, stepKmh * 0.4f);
                 float effectiveKmh = (sdvcCurrentBoost > 0) ? (kmh + hyst) : kmh;
                 targetBoost = (int) (effectiveKmh / stepKmh);
@@ -11678,7 +11740,7 @@ public class Main extends Activity {
 
             int targetVol = Math.min(maxVol, Math.max(1, sdvcBaseVol + targetBoost));
             if (targetVol != curVol) {
-                am.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0);
+                setChoicewayVolume(targetVol, am);
                 updateCardsVol();
             }
             sdvcCurrentBoost = targetBoost;
@@ -11686,6 +11748,7 @@ public class Main extends Activity {
             updateSdvcPill();
         } catch (Throwable ignored) { }
     }
+
 
     private View.OnClickListener mediaClick(final int code) {
         return new View.OnClickListener() {
