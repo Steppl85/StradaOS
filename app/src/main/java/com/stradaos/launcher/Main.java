@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.ContentResolver;
+import android.database.Cursor;
 import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.content.Intent;
