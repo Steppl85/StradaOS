@@ -11641,64 +11641,148 @@ public class Main extends Activity {
 
     //Choiceway Lautstärke
     
-    private static final Uri CHOICEWAY_SYSVAR_URI = Uri.parse("content://com.szchoiceway.providers.settings/sysvar");
-    private static final String[] CHOICEWAY_VOL_KEYS = {"MCU_VOLUME", "CarVolume", "Volume", "SYS_VOLUME"};
-    private String detectedChoicewayKey = null;
+    private static final Uri CHOICEWAY_SYSVAR_URI = Uri.parse("content://com.szchoiceway.eventcenter.SysVarProvider/SysVar");
 
     private int getChoicewayVolume(AudioManager am) {
+        Cursor c = null;
         try {
-            ContentResolver cr = getContentResolver();
-            String[] keysToTry = (detectedChoicewayKey != null) ? new String[]{detectedChoicewayKey} : CHOICEWAY_VOL_KEYS;
-            for (String key : keysToTry) {
-                Cursor c = null;
-                try {
-                    c = cr.query(CHOICEWAY_SYSVAR_URI, new String[]{"value"}, "name=?", new String[]{key}, null);
-                    if (c != null && c.moveToFirst()) {
-                        String val = c.getString(0);
-                        if (val != null && !val.isEmpty()) {
-                            detectedChoicewayKey = key;
-                            return Integer.parseInt(val.trim());
-                        }
-                    }
-                } catch (Throwable ignored) {
-                } finally {
-                    if (c != null) try { c.close(); } catch (Throwable ignored) { }
+            c = getContentResolver().query(
+                CHOICEWAY_SYSVAR_URI,
+                new String[]{"keyvalue"},
+                "keyname=?",
+                new String[]{"SYS_SYS_VOL"},
+                null
+            );
+            if (c != null && c.moveToFirst()) {
+                String val = c.getString(0);
+                if (val != null && !val.trim().isEmpty()) {
+                    return Integer.parseInt(val.trim());
                 }
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+        } finally {
+            if (c != null) try { c.close(); } catch (Throwable ignored) { }
+        }
         return (am != null) ? am.getStreamVolume(AudioManager.STREAM_MUSIC) : 0;
     }
 
-    private void setChoicewayVolume(int targetVol, AudioManager am) {
-        boolean cwApplied = false;
+    private boolean isChoicewayMuted() {
+        Cursor c = null;
         try {
-            if (detectedChoicewayKey != null) {
-                ContentValues cv = new ContentValues();
-                cv.put("value", String.valueOf(targetVol));
-                int rows = getContentResolver().update(CHOICEWAY_SYSVAR_URI, cv, "name=?", new String[]{detectedChoicewayKey});
-                if (rows > 0) cwApplied = true;
+            c = getContentResolver().query(
+                CHOICEWAY_SYSVAR_URI,
+                new String[]{"keyvalue"},
+                "keyname=?",
+                new String[]{"SYS_MUTE"},
+                null
+            );
+            if (c != null && c.moveToFirst()) {
+                String val = c.getString(0);
+                return "1".equals(val != null ? val.trim() : "");
             }
-            // Zusätzlich Choiceway EventCenter Broadcasts senden, damit MCU + obere Leiste sofort reagieren
-            String[] actions = {
-                "com.szchoiceway.eventcenter.EventUtils.ZXW_SET_VOLUME",
-                "com.szchoiceway.action.SET_VOLUME",
-                "ZXW_SET_VOLUME"
-            };
-            for (String act : actions) {
-                Intent i = new Intent(act);
-                i.setPackage("com.szchoiceway.eventcenter");
-                i.putExtra("volume", targetVol);
-                i.putExtra("value", targetVol);
-                i.putExtra("val", targetVol);
-                sendBroadcast(i);
+        } catch (Throwable ignored) {
+        } finally {
+            if (c != null) try { c.close(); } catch (Throwable ignored) { }
+        }
+        return false;
+    }
+
+    private void setChoicewayVolume(int targetVol, int delta, AudioManager am) {
+        try {
+            // 1. Exakten Wert in Choiceways SysVarProvider schreiben (keyname="SYS_SYS_VOL")
+            ContentValues cv = new ContentValues();
+            cv.put("keyname", "SYS_SYS_VOL");
+            cv.put("keyvalue", String.valueOf(targetVol));
+            int updated = getContentResolver().update(
+                CHOICEWAY_SYSVAR_URI,
+                cv,
+                "keyname=?",
+                new String[]{"SYS_SYS_VOL"}
+            );
+            if (updated == 0) {
+                getContentResolver().insert(CHOICEWAY_SYSVAR_URI, cv);
+            }
+
+            // 2. Choiceway EventCenter über Lautstärkeänderung & MCU-Step informieren
+            Intent volEvt = new Intent("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_EVT");
+            volEvt.setPackage("com.szchoiceway.eventcenter");
+            volEvt.putExtra("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_EVT_TRA", targetVol);
+            volEvt.putExtra("com.szchoiceway.eventcenter.EventUtils.CAR_MAIN_VOL_SHOW_VOL_WND", false);
+            sendBroadcast(volEvt);
+
+            // 3. Fallback über ZXW_SYS_KEY (falls MCU nur Step-Events verarbeitet)
+            if (delta != 0) {
+                int steps = Math.abs(delta);
+                String keyAction = (delta > 0) ? "ZXW_KEY_VOL_ADD" : "ZXW_KEY_VOL_SUB";
+                for (int s = 0; s < steps; s++) {
+                    Intent keyIntent = new Intent("com.szchoiceway.eventcenter.EventUtils.ZXW_SYS_KEY");
+                    keyIntent.setPackage("com.szchoiceway.eventcenter");
+                    keyIntent.putExtra("EVT_KEY_EVENT", keyAction);
+                    keyIntent.putExtra("ZXW_SYS_KEY_EVT", keyAction);
+                    sendBroadcast(keyIntent);
+                }
             }
         } catch (Throwable ignored) { }
 
-        // Fallback / Synchronisation auf Android STREAM_MUSIC
-        if (!cwApplied && am != null) {
-            try { am.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0); } catch (Throwable ignored) { }
+        // 4. Android STREAM_MUSIC synchron halten
+        if (am != null) {
+            try {
+                int maxAndroid = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                int scaledAndroid = Math.min(maxAndroid, Math.max(1, Math.round(targetVol * maxAndroid / 30f)));
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, scaledAndroid, 0);
+            } catch (Throwable ignored) { }
         }
     }
+
+    private void updateSpeedVolume(float kmh, boolean valid) {
+        int stepKmh = prefs.getInt("sdvc_step_kmh", 10);   // Standard: +1 pro 10 km/h (0 = Aus)
+        int maxBoost = prefs.getInt("sdvc_max_boost", 10); // Standard-Deckelung: max. +10 Stufen
+        if (stepKmh <= 0 || maxBoost <= 0) {
+            sdvcBaseVol = -1;
+            sdvcLastAppliedVol = -1;
+            sdvcCurrentBoost = 0;
+            updateSdvcPill();
+            return;
+        }
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int curVol = getChoicewayVolume(am);
+            int maxVol = 30; // Choiceway GT6 Hauptlautstärke-Skala (0–30)
+
+            // Stummschaltung respektieren
+            if (curVol <= 0 || isChoicewayMuted()) {
+                sdvcBaseVol = 0;
+                sdvcLastAppliedVol = 0;
+                sdvcCurrentBoost = 0;
+                updateSdvcPill();
+                return;
+            }
+
+            // Basis-Lautstärke merken oder manuelle Lenkrad-/Leisten-Änderung übernehmen
+            if (sdvcBaseVol < 0 || curVol != sdvcLastAppliedVol) {
+                sdvcBaseVol = Math.max(1, curVol - sdvcCurrentBoost);
+            }
+
+            int targetBoost = 0;
+            float minKmh = Math.min(10f, stepKmh);
+            if (valid && kmh >= minKmh) {
+                float hyst = Math.min(3f, stepKmh * 0.4f);
+                float effectiveKmh = (sdvcCurrentBoost > 0) ? (kmh + hyst) : kmh;
+                targetBoost = (int) (effectiveKmh / stepKmh);
+                targetBoost = Math.min(maxBoost, Math.max(0, targetBoost));
+            }
+
+            int targetVol = Math.min(maxVol, Math.max(1, sdvcBaseVol + targetBoost));
+            if (targetVol != curVol) {
+                setChoicewayVolume(targetVol, targetVol - curVol, am);
+                updateCardsVol();
+            }
+            sdvcCurrentBoost = targetBoost;
+            sdvcLastAppliedVol = targetVol;
+            updateSdvcPill();
+        } catch (Throwable ignored) { }
+    }
+
 
     private void updateSpeedVolume(float kmh, boolean valid) {
         int stepKmh = prefs.getInt("sdvc_step_kmh", 10);   // Standard: +1 pro 10 km/h (0 = Aus)
