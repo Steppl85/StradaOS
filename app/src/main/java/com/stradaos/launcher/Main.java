@@ -15883,9 +15883,37 @@ public class Main extends Activity {
                 });
         }
 
+        if (curStep > 0) {
+            final int[] baseOpts = new int[31];
+            String[] baseLabels = new String[31];
+            int curBase = prefs.getInt("sdvc_saved_main_vol", 5);
+            int selBase = Math.min(30, Math.max(0, curBase));
+            for (int i = 0; i <= 30; i++) {
+                baseOpts[i] = i;
+                baseLabels[i] = i == 0 ? "0 (Stumm)" : (i + " / 40" + (i == 5 ? " (Standard)" : ""));
+            }
+            choice(sdvc, "Stand-Lautstärke (0–40)", "Ausgangswert im Stand (passt sich beim Drehen am Radio/Lenkrad an)",
+                baseLabels, selBase, new IntCb() {
+                    public void on(int i) {
+                        prefs.edit().putInt("sdvc_saved_main_vol", baseOpts[i]).apply();
+                        sdvcBaseVol = baseOpts[i];
+                        sdvcLastAppliedVol = -1;
+                        setChoicewayMainVol(baseOpts[i]);
+                        showSettings(settingsCat);
+                    }
+                });
+        }
+
         row(sdvc, "Choiceway-Verbindung", cwStatusInfo,
-        "Test +1",
-        new Runnable() { public void run() { bindChoicewayService(); stepChoicewayVolume(1); showSettings(settingsCat); } });
+            "Test (Basis +1)",
+            new Runnable() {
+                public void run() {
+                    bindChoicewayService();
+                    int base = prefs.getInt("sdvc_saved_main_vol", 5);
+                    setChoicewayMainVol(Math.min(40, base + 1));
+                    showSettings(settingsCat);
+                }
+            });
 
 
         
