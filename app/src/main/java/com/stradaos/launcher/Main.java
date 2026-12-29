@@ -265,6 +265,10 @@ public class Main extends Activity {
         loadApps();
         startOdo();
         bindChoicewayService();
+        try {
+            IntentFilter cwf = new IntentFilter("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_CUR_MIAN_VOL_EVT");
+            registerReceiver(cwVolReceiver, cwf);
+        } catch (Throwable ignored) { }
         if ("internal".equals(prefs.getString("nav_app", null)) && Nav.restore(this)) LiveMapView.headingUp = true;
         // mapa sin conexión: aviso al terminar la descarga y, si quedó a medias (se apagó el carro), continuarla
         MapDownload.onFinish = new Runnable() { public void run() { onMapDownloadFinished(); } };
@@ -516,6 +520,7 @@ public class Main extends Activity {
         Nav.shutdownTts();
         try { LinkServer.stop(); } catch (Throwable ignored) { }
         Guard.stopWatchdog();
+        try { unregisterReceiver(cwVolReceiver); } catch (Throwable ignored) { }
         try { if (cwEventBinder != null) unbindService(cwConn); } catch (Throwable ignored) { }
         super.onDestroy();
     }
@@ -11628,7 +11633,9 @@ public class Main extends Activity {
         updateMapTag();
     }
 
-        // ── Geschwindigkeitsabhängige Lautstärke (SDVC) ──
+    //Choiceway Lautstärke
+    
+    // ── Geschwindigkeitsabhängige Lautstärke (SDVC) ──
     private int sdvcBaseVol = -1;
     private int sdvcLastAppliedVol = -1;
     private int sdvcCurrentBoost = 0;
@@ -11644,14 +11651,30 @@ public class Main extends Activity {
         }
     }
 
-    //Choiceway Lautstärke
-    
     // ── Choiceway EventCenter AIDL-Anbindung & SDVC (0–40) ──
     private IBinder cwEventBinder = null;
     private int cwTxGetMainVol = -1;
     private int cwTxSendVolState = -1;
     private int cwTxSendSystemKey = -1;
+    private int cwKnownVol = -1;
     private String cwStatusInfo = "Wird verbunden…";
+
+    private final BroadcastReceiver cwVolReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
+            int v = intent.getIntExtra("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_CUR_MAIN_VOL_EVT_DATA", -1);
+            if (v < 0) v = intent.getIntExtra("ZXW_VOL_EXTRA", -1);
+            if (v >= 0 && v <= 40) {
+                cwKnownVol = v;
+                if (prefs != null) prefs.edit().putInt("sdvc_saved_main_vol", v).apply();
+                // Wenn die Änderung NICHT von StradaOS selbst kam, Basis-Lautstärke sofort anpassen
+                if (sdvcLastAppliedVol >= 0 && v != sdvcLastAppliedVol) {
+                    sdvcBaseVol = Math.max(0, v - sdvcCurrentBoost);
+                }
+            }
+        }
+    };
 
     private final ServiceConnection cwConn = new ServiceConnection() {
         @Override
@@ -11683,7 +11706,6 @@ public class Main extends Activity {
                 Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY).getClassLoader();
             Class<?> stubCls = cl.loadClass("com.szchoiceway.eventcenter.IEventService$Stub");
 
-            // 1. Versuch: Direkt über TRANSACTION_-Felder
             try {
                 java.lang.reflect.Field fGet = stubCls.getDeclaredField("TRANSACTION_getMainVolval");
                 fGet.setAccessible(true);
@@ -11702,7 +11724,6 @@ public class Main extends Activity {
                 cwTxSendSystemKey = fKey.getInt(null);
             } catch (Throwable ignored) { }
 
-            // 2. Fallback falls R8/ProGuard die Konstanten wegoptimiert hat: AIDL-Methodenreihenfolge auslesen
             if (cwTxGetMainVol <= 0 || cwTxSendVolState <= 0) {
                 Class<?> ifaceCls = cl.loadClass("com.szchoiceway.eventcenter.IEventService");
                 java.lang.reflect.Method[] methods = ifaceCls.getDeclaredMethods();
@@ -11721,21 +11742,7 @@ public class Main extends Activity {
     }
 
     private int getChoicewayMainVol() {
-        if (cwEventBinder != null && cwTxGetMainVol > 0) {
-            Parcel data = Parcel.obtain();
-            Parcel reply = Parcel.obtain();
-            try {
-                data.writeInterfaceToken("com.szchoiceway.eventcenter.IEventService");
-                if (cwEventBinder.transact(cwTxGetMainVol, data, reply, 0)) {
-                    reply.readException();
-                    return reply.readInt();
-                }
-            } catch (Throwable ignored) {
-            } finally {
-                reply.recycle();
-                data.recycle();
-            }
-        }
+        if (cwKnownVol >= 0) return cwKnownVol;
         Cursor c = null;
         try {
             c = getContentResolver().query(
@@ -11747,52 +11754,36 @@ public class Main extends Activity {
             );
             if (c != null && c.moveToFirst()) {
                 String v = c.getString(0);
-                if (v != null && !v.trim().isEmpty()) return Integer.parseInt(v.trim());
+                if (v != null && !v.trim().isEmpty()) {
+                    int parsed = Integer.parseInt(v.trim());
+                    if (parsed > 0 && parsed <= 40) {
+                        cwKnownVol = parsed;
+                        return parsed;
+                    }
+                }
             }
         } catch (Throwable ignored) {
         } finally {
             if (c != null) try { c.close(); } catch (Throwable ignored) { }
         }
-        return -1;
+        return (prefs != null) ? prefs.getInt("sdvc_saved_main_vol", 5) : 5;
     }
 
-    private void setChoicewayMainVol(int targetVol, int delta) {
-        if (cwEventBinder == null) return;
-        // 1. Direktes Setzen über sendVolState(int)
-        if (cwTxSendVolState > 0) {
-            Parcel data = Parcel.obtain();
-            Parcel reply = Parcel.obtain();
-            try {
-                data.writeInterfaceToken("com.szchoiceway.eventcenter.IEventService");
-                data.writeInt(targetVol);
-                cwEventBinder.transact(cwTxSendVolState, data, reply, 0);
-                reply.readException();
-            } catch (Throwable ignored) {
-            } finally {
-                reply.recycle();
-                data.recycle();
-            }
-        }
-        // 2. Zusätzlich prüfen, ob die Lautstärke übernommen wurde – falls nicht, per Hardware-Key-Step nachregeln
-        int afterVol = getChoicewayMainVol();
-        if (afterVol >= 0 && afterVol != targetVol && cwTxSendSystemKey > 0 && delta != 0) {
-            // Choiceway MCU Keycodes: 13 = VOL_ADD, 14 = VOL_SUB (Standard Choiceway EventUtils)
-            int keyCode = (delta > 0) ? 13 : 14;
-            int steps = Math.min(10, Math.abs(targetVol - afterVol));
-            for (int s = 0; s < steps; s++) {
-                Parcel data = Parcel.obtain();
-                Parcel reply = Parcel.obtain();
-                try {
-                    data.writeInterfaceToken("com.szchoiceway.eventcenter.IEventService");
-                    data.writeInt(keyCode);
-                    cwEventBinder.transact(cwTxSendSystemKey, data, reply, 0);
-                    reply.readException();
-                } catch (Throwable ignored) {
-                } finally {
-                    reply.recycle();
-                    data.recycle();
-                }
-            }
+    private void setChoicewayMainVol(int targetVol) {
+        if (cwEventBinder == null || cwTxSendVolState <= 0) return;
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken("com.szchoiceway.eventcenter.IEventService");
+            data.writeInt(targetVol);
+            cwEventBinder.transact(cwTxSendVolState, data, reply, 0);
+            reply.readException();
+            cwKnownVol = targetVol;
+            if (prefs != null) prefs.edit().putInt("sdvc_saved_main_vol", targetVol).apply();
+        } catch (Throwable ignored) {
+        } finally {
+            reply.recycle();
+            data.recycle();
         }
     }
 
@@ -11812,10 +11803,9 @@ public class Main extends Activity {
         }
         try {
             int curVol = getChoicewayMainVol();
-            if (curVol < 0) return;
             int maxVol = 40; // Echte Choiceway-Skala (0–40)
 
-            // Stummschaltung respektieren
+            // Nur wenn explizit auf 0 (Stumm) gestellt wurde, pausieren
             if (curVol == 0) {
                 sdvcBaseVol = 0;
                 sdvcLastAppliedVol = 0;
@@ -11824,7 +11814,7 @@ public class Main extends Activity {
                 return;
             }
 
-            // Basis-Lautstärke merken oder manuelle Änderung am Radio/Lenkrad übernehmen
+            // Basis-Lautstärke merken oder manuelle Änderung übernehmen
             if (sdvcBaseVol < 0 || curVol != sdvcLastAppliedVol) {
                 sdvcBaseVol = Math.max(1, curVol - sdvcCurrentBoost);
             }
@@ -11840,7 +11830,7 @@ public class Main extends Activity {
 
             int targetVol = Math.min(maxVol, Math.max(1, sdvcBaseVol + targetBoost));
             if (targetVol != curVol) {
-                setChoicewayMainVol(targetVol, targetVol - curVol);
+                setChoicewayMainVol(targetVol);
             }
             sdvcCurrentBoost = targetBoost;
             sdvcLastAppliedVol = targetVol;
