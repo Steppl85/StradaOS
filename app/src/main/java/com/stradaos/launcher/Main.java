@@ -203,6 +203,7 @@ public class Main extends Activity {
     private long lastFix, lastFixAny, gpsStartAt;
     private boolean installing;
 
+    
     // ───────────────────────── ciclo de vida ─────────────────────────
 
     @Override
