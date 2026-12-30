@@ -265,14 +265,6 @@ public class Main extends Activity {
         loadApps();
         startOdo();
         bindChoicewayService();
-        try {
-          IntentFilter cwf = new IntentFilter("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_CUR_MIAN_VOL_EVT");
-          if (android.os.Build.VERSION.SDK_INT >= 33) {
-              registerReceiver(cwVolReceiver, cwf, Context.RECEIVER_EXPORTED);
-          } else {
-              registerReceiver(cwVolReceiver, cwf);
-          }
-        } catch (Throwable ignored) { }
         if ("internal".equals(prefs.getString("nav_app", null)) && Nav.restore(this)) LiveMapView.headingUp = true;
         // mapa sin conexión: aviso al terminar la descarga y, si quedó a medias (se apagó el carro), continuarla
         MapDownload.onFinish = new Runnable() { public void run() { onMapDownloadFinished(); } };
@@ -524,7 +516,6 @@ public class Main extends Activity {
         Nav.shutdownTts();
         try { LinkServer.stop(); } catch (Throwable ignored) { }
         Guard.stopWatchdog();
-        try { unregisterReceiver(cwVolReceiver); } catch (Throwable ignored) { }
         try { if (cwEventBinder != null) unbindService(cwConn); } catch (Throwable ignored) { }
         super.onDestroy();
     }
@@ -11640,8 +11631,6 @@ public class Main extends Activity {
     //Choiceway Lautstärke Anfang
     
     // ── Geschwindigkeitsabhängige Lautstärke (SDVC) ──
-    private int sdvcBaseVol = -1;
-    private int sdvcLastAppliedVol = -1;
     private int sdvcCurrentBoost = 0;
     private TextView sdvcPillTv;
 
@@ -11655,26 +11644,13 @@ public class Main extends Activity {
         }
     }
 
-    // ── Choiceway EventCenter AIDL-Anbindung & SDVC (0–40 über sendVolState) ──
+    // ── Choiceway EventCenter AIDL-Anbindung & SDVC über echte MCU-Keys (0 = Vol+, 1 = Vol-) ──
     private IBinder cwEventBinder = null;
-    private int cwTxSendVolState = -1;
+    private int cwTxSendSystemKey = -1;
     private String cwStatusInfo = "Wird verbunden…";
 
-    private final BroadcastReceiver cwVolReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if (intent == null) return;
-            int v = intent.getIntExtra("com.szchoiceway.eventcenter.EventUtils.ZXW_ACTION_CUR_MAIN_VOL_EVT_DATA", -1);
-            if (v < 0) v = intent.getIntExtra("ZXW_VOL_EXTRA", -1);
-            if (v >= 0 && v <= 40) {
-                // Nur übernehmen, wenn die Änderung NICHT gerade von StradaOS selbst gesendet wurde
-                if (v != sdvcLastAppliedVol) {
-                    sdvcBaseVol = Math.max(0, v - sdvcCurrentBoost);
-                    if (prefs != null) prefs.edit().putInt("sdvc_saved_main_vol", sdvcBaseVol).apply();
-                }
-            }
-        }
-    };
+    private static final int CW_KEY_VOL_ADD = 0; // Echter MCU-Vol+ Code aus EventService.sendSystemKey
+    private static final int CW_KEY_VOL_SUB = 1; // Echter MCU-Vol- Code aus EventService.sendSystemKey
 
     private final ServiceConnection cwConn = new ServiceConnection() {
         @Override
@@ -11707,40 +11683,44 @@ public class Main extends Activity {
             Class<?> stubCls = cl.loadClass("com.szchoiceway.eventcenter.IEventService$Stub");
 
             try {
-                java.lang.reflect.Field fSet = stubCls.getDeclaredField("TRANSACTION_sendVolState");
-                fSet.setAccessible(true);
-                cwTxSendVolState = fSet.getInt(null);
+                java.lang.reflect.Field fKey = stubCls.getDeclaredField("TRANSACTION_sendSystemKey");
+                fKey.setAccessible(true);
+                cwTxSendSystemKey = fKey.getInt(null);
             } catch (Throwable ignored) { }
 
-            if (cwTxSendVolState <= 0) {
+            if (cwTxSendSystemKey <= 0) {
                 Class<?> ifaceCls = cl.loadClass("com.szchoiceway.eventcenter.IEventService");
                 java.lang.reflect.Method[] methods = ifaceCls.getDeclaredMethods();
                 for (int idx = 0; idx < methods.length; idx++) {
-                    if ("sendVolState".equals(methods[idx].getName())) {
-                        cwTxSendVolState = IBinder.FIRST_CALL_TRANSACTION + idx;
+                    if ("sendSystemKey".equals(methods[idx].getName())) {
+                        cwTxSendSystemKey = IBinder.FIRST_CALL_TRANSACTION + idx;
                         break;
                     }
                 }
             }
-            cwStatusInfo = "Verbunden (sendVolState=" + cwTxSendVolState + ")";
+            cwStatusInfo = "Verbunden (sendSystemKey=" + cwTxSendSystemKey + ")";
         } catch (Throwable e) {
             cwStatusInfo = "Stub-Fehler: " + e.getMessage();
         }
     }
 
-    private void setChoicewayMainVol(int targetVol) {
-        if (cwEventBinder == null || cwTxSendVolState <= 0) return;
-        Parcel data = Parcel.obtain();
-        Parcel reply = Parcel.obtain();
-        try {
-            data.writeInterfaceToken("com.szchoiceway.eventcenter.IEventService");
-            data.writeInt(targetVol);
-            cwEventBinder.transact(cwTxSendVolState, data, reply, 0);
-            reply.readException();
-        } catch (Throwable ignored) {
-        } finally {
-            reply.recycle();
-            data.recycle();
+    private void stepChoicewayVolume(int delta) {
+        if (cwEventBinder == null || cwTxSendSystemKey <= 0 || delta == 0) return;
+        int keyCode = (delta > 0) ? CW_KEY_VOL_ADD : CW_KEY_VOL_SUB;
+        int steps = Math.min(20, Math.abs(delta));
+        for (int s = 0; s < steps; s++) {
+            Parcel data = Parcel.obtain();
+            Parcel reply = Parcel.obtain();
+            try {
+                data.writeInterfaceToken("com.szchoiceway.eventcenter.IEventService");
+                data.writeInt(keyCode);
+                cwEventBinder.transact(cwTxSendSystemKey, data, reply, 0);
+                reply.readException();
+            } catch (Throwable ignored) {
+            } finally {
+                reply.recycle();
+                data.recycle();
+            }
         }
     }
 
@@ -11748,9 +11728,10 @@ public class Main extends Activity {
         int stepKmh = prefs.getInt("sdvc_step_kmh", 10);   // Standard: +1 pro 10 km/h (0 = Aus)
         int maxBoost = prefs.getInt("sdvc_max_boost", 10); // Standard-Deckelung: max. +10 Stufen
         if (stepKmh <= 0 || maxBoost <= 0) {
-            sdvcBaseVol = -1;
-            sdvcLastAppliedVol = -1;
-            sdvcCurrentBoost = 0;
+            if (sdvcCurrentBoost > 0) {
+                stepChoicewayVolume(-sdvcCurrentBoost);
+                sdvcCurrentBoost = 0;
+            }
             updateSdvcPill();
             return;
         }
@@ -11759,17 +11740,6 @@ public class Main extends Activity {
             return;
         }
         try {
-            if (sdvcBaseVol < 0) {
-                sdvcBaseVol = prefs.getInt("sdvc_saved_main_vol", 5);
-            }
-
-            // Wenn auf 0 (Stumm) gestellt wurde, pausieren
-            if (sdvcBaseVol <= 0) {
-                sdvcCurrentBoost = 0;
-                updateSdvcPill();
-                return;
-            }
-
             int targetBoost = 0;
             float minKmh = Math.min(10f, stepKmh);
             if (valid && kmh >= minKmh) {
@@ -11779,12 +11749,11 @@ public class Main extends Activity {
                 targetBoost = Math.min(maxBoost, Math.max(0, targetBoost));
             }
 
-            int targetVol = Math.min(40, Math.max(1, sdvcBaseVol + targetBoost));
-            if (targetVol != sdvcLastAppliedVol) {
-                setChoicewayMainVol(targetVol);
-                sdvcLastAppliedVol = targetVol;
+            int delta = targetBoost - sdvcCurrentBoost;
+            if (delta != 0) {
+                stepChoicewayVolume(delta);
+                sdvcCurrentBoost = targetBoost;
             }
-            sdvcCurrentBoost = targetBoost;
             updateSdvcPill();
         } catch (Throwable ignored) { }
     }
@@ -15856,7 +15825,6 @@ public class Main extends Activity {
             sdvcLabels, selStep, new IntCb() {
                 public void on(int i) {
                     prefs.edit().putInt("sdvc_step_kmh", sdvcSteps[i]).apply();
-                    sdvcBaseVol = -1;
                     startOdo(); // Startet/stoppt den Hintergrund-GPS-Listener sofort
                     showSettings(settingsCat);
                 }
@@ -15892,20 +15860,10 @@ public class Main extends Activity {
                 baseOpts[i] = i;
                 baseLabels[i] = i == 0 ? "0 (Stumm)" : (i + " / 40" + (i == 5 ? " (Standard)" : ""));
             }
-            choice(sdvc, "Stand-Lautstärke (0–40)", "Ausgangswert im Stand (passt sich beim Drehen am Radio/Lenkrad an)",
-                baseLabels, selBase, new IntCb() {
-                    public void on(int i) {
-                        prefs.edit().putInt("sdvc_saved_main_vol", baseOpts[i]).apply();
-                        sdvcBaseVol = baseOpts[i];
-                        sdvcLastAppliedVol = -1;
-                        setChoicewayMainVol(baseOpts[i]);
-                        showSettings(settingsCat);
-                    }
-                });
         }
 
         row(sdvc, "Choiceway-Verbindung", cwStatusInfo,
-            "Test (Basis +1)",
+            "Test +1",
             new Runnable() {
                 public void run() {
                     bindChoicewayService();
