@@ -15868,14 +15868,12 @@ public class Main extends Activity {
             new Runnable() {
                 public void run() {
                     bindChoicewayService();
-                    int base = prefs.getInt("sdvc_saved_main_vol", 5);
-                    setChoicewayMainVol(Math.min(40, base + 1));
+                    stepChoicewayVolume(1);
                     showSettings(settingsCat);
                 }
             });
 
 
-        
         LinearLayout c = section(body, "Pista en reproducción");
         // Play pide que la accesibilidad sea solo para personas con discapacidad: en esa versión no va (manifiesto de Play)
         if (!Canal.PLAY) row(c, "Carátula de Android Auto", "Lee la notificación de Open Headunit (accesibilidad)", NotifArt.running ? "Activada" : "Desactivada",
