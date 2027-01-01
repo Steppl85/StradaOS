@@ -3628,9 +3628,10 @@ public class Main extends Activity {
                 weatherBox.setBackground(round((CARD & 0x00FFFFFF) | 0xE0000000, 14));
                 weatherBox.setPadding((int) (12 * s), (int) (7 * s), (int) (12 * s), (int) (7 * s));
 
-                // Linke Seite: Aktuelles Wetter + Ortsname darunter
+                // Linke Seite: Aktuelles Wetter + Ortsname darunter (verbreitert für längere Ortsnamen)
                 LinearLayout curCol = new LinearLayout(this);
                 curCol.setOrientation(LinearLayout.VERTICAL);
+                curCol.setMinimumWidth((int) (125 * s));
                 LinearLayout curRow = new LinearLayout(this);
                 curRow.setGravity(Gravity.CENTER_VERTICAL);
                 weatherIc = icon("cloud", 20);
@@ -3640,19 +3641,20 @@ public class Main extends Activity {
                 curRow.addView(weatherTv);
                 curCol.addView(curRow);
 
-                weatherCityTv = tv("", 10.5f, MUTED, false);
-                weatherCityTv.setPadding(0, (int) (2 * s), 0, 0);
-                weatherCityTv.setMaxWidth((int) (110 * s));
+                weatherCityTv = tv("", 11, MUTED, false);
+                weatherCityTv.setPadding(0, (int) (3 * s), 0, 0);
+                weatherCityTv.setMaxWidth((int) (165 * s));
                 curCol.addView(weatherCityTv);
                 weatherBox.addView(curCol);
 
                 // Trennlinie + Vorschau für die nächsten 2 Tage
                 View sep = new View(this);
                 sep.setBackgroundColor(BTN);
-                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Math.max(1, (int) s), (int) (26 * s));
-                slp.leftMargin = (int) (10 * s);
-                slp.rightMargin = (int) (8 * s);
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Math.max(1, (int) s), (int) (28 * s));
+                slp.leftMargin = (int) (12 * s);
+                slp.rightMargin = (int) (10 * s);
                 weatherBox.addView(sep, slp);
+
 
                 mapWxDays = new LinearLayout(this);
                 mapWxDays.setOrientation(LinearLayout.HORIZONTAL);
@@ -10267,7 +10269,7 @@ public class Main extends Activity {
         else if ("bt".equals(id)) openSlot(1);
         else if ("cam".equals(id)) openSlot(2);
         else if ("files".equals(id)) openSlot(3);
-        else if ("settings".equals(id)) openSlot(4);
+        else if ("settings".equals(id)) openSettingsMenu();
         else if ("strada_settings".equals(id)) openSettings();
         else if ("web".equals(id)) openBrowser();
         else if ("music".equals(id)) openMusicApp();
@@ -10280,6 +10282,45 @@ public class Main extends Activity {
         else if ("phone".equals(id)) openPhonePanel();
         else openDrawer();
     }
+
+    private void openSettingsMenu() {
+        String[] options = {
+            "StradaOS Einstellungen",
+            "Autoeinstellungen",
+            "Android Einstellungen"
+        };
+        new TB(this, dlg())
+            .setTitle("Einstellungen")
+            .setItems(options, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int which) {
+                    if (which == 0) {
+                        openSettings();
+                    } else if (which == 1) {
+                        openSlot(4); // Öffnet die hinterlegten Fahrzeug-/Choiceway-Einstellungen
+                    } else if (which == 2) {
+                        openAndroidSettings();
+                    }
+                }
+            })
+            .setNegativeButton("Abbrechen", null)
+            .show();
+    }
+
+    private void openAndroidSettings() {
+        try {
+            Intent i = new Intent();
+            i.setComponent(new ComponentName("com.android.settings", "com.android.settings.Settings"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Throwable e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Throwable e2) {
+                toast("Android-Einstellungen konnten nicht geöffnet werden");
+            }
+        }
+    }
+
 
     private void navigateSavedSlot(String key, String label) {
         Nav.Place p = Nav.savedPlace(this, key);
@@ -11632,13 +11673,14 @@ public class Main extends Activity {
     //Choiceway Lautstärke Anfang
     
     // ── Geschwindigkeitsabhängige Lautstärke (SDVC) ──
-    private int sdvcCurrentBoost = 0;
+    private int sdvcCurrentBoost = -1; // -1 = beim ersten Aufruf nach Start aus prefs laden
     private TextView sdvcPillTv;
 
     private void updateSdvcPill() {
         if (sdvcPillTv == null) return;
-        if (sdvcCurrentBoost > 0) {
-            sdvcPillTv.setText("🔊 +" + sdvcCurrentBoost);
+        int shown = Math.max(0, sdvcCurrentBoost);
+        if (shown > 0) {
+            sdvcPillTv.setText("🔊 +" + shown);
             sdvcPillTv.setVisibility(View.VISIBLE);
         } else {
             sdvcPillTv.setVisibility(View.GONE);
@@ -11652,12 +11694,47 @@ public class Main extends Activity {
 
     private static final int CW_KEY_VOL_ADD = 0; // Echter MCU-Vol+ Code aus EventService.sendSystemKey
     private static final int CW_KEY_VOL_SUB = 1; // Echter MCU-Vol- Code aus EventService.sendSystemKey
+    private static final long CW_STEP_DELAY_MS = 80L; // 80 ms Pause pro MCU-Befehl gegen Verschlucken
+
+    private int cwPendingSteps = 0;
+    private final Runnable cwStepRunner = new Runnable() {
+        @Override
+        public void run() {
+            if (cwPendingSteps == 0) return;
+            if (cwEventBinder == null || cwTxSendSystemKey <= 0) {
+                cwPendingSteps = 0;
+                return;
+            }
+            int dir = (cwPendingSteps > 0) ? 1 : -1;
+            int keyCode = (dir > 0) ? CW_KEY_VOL_ADD : CW_KEY_VOL_SUB;
+            Parcel data = Parcel.obtain();
+            Parcel reply = Parcel.obtain();
+            try {
+                data.writeInterfaceToken("com.szchoiceway.eventcenter.IEventService");
+                data.writeInt(keyCode);
+                cwEventBinder.transact(cwTxSendSystemKey, data, reply, 0);
+                reply.readException();
+            } catch (Throwable ignored) {
+            } finally {
+                reply.recycle();
+                data.recycle();
+            }
+            cwPendingSteps -= dir;
+            if (cwPendingSteps != 0) {
+                h.postDelayed(this, CW_STEP_DELAY_MS);
+            }
+        }
+    };
 
     private final ServiceConnection cwConn = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
             cwEventBinder = service;
             resolveChoicewayTransactions();
+            if (cwPendingSteps != 0) {
+                h.removeCallbacks(cwStepRunner);
+                h.post(cwStepRunner);
+            }
         }
         @Override
         public void onServiceDisconnected(ComponentName name) {
@@ -11706,32 +11783,29 @@ public class Main extends Activity {
     }
 
     private void stepChoicewayVolume(int delta) {
-        if (cwEventBinder == null || cwTxSendSystemKey <= 0 || delta == 0) return;
-        int keyCode = (delta > 0) ? CW_KEY_VOL_ADD : CW_KEY_VOL_SUB;
-        int steps = Math.min(20, Math.abs(delta));
-        for (int s = 0; s < steps; s++) {
-            Parcel data = Parcel.obtain();
-            Parcel reply = Parcel.obtain();
-            try {
-                data.writeInterfaceToken("com.szchoiceway.eventcenter.IEventService");
-                data.writeInt(keyCode);
-                cwEventBinder.transact(cwTxSendSystemKey, data, reply, 0);
-                reply.readException();
-            } catch (Throwable ignored) {
-            } finally {
-                reply.recycle();
-                data.recycle();
-            }
+        if (delta == 0) return;
+        if (cwEventBinder == null) bindChoicewayService();
+        boolean wasIdle = (cwPendingSteps == 0);
+        cwPendingSteps = Math.max(-25, Math.min(25, cwPendingSteps + delta));
+        if (wasIdle && cwPendingSteps != 0) {
+            h.removeCallbacks(cwStepRunner);
+            h.post(cwStepRunner);
         }
     }
 
     private void updateSpeedVolume(float kmh, boolean valid) {
+        // Neustart-Absicherung: letzten Boost-Zustand einmalig aus prefs laden
+        if (sdvcCurrentBoost < 0) {
+            sdvcCurrentBoost = (prefs != null) ? Math.max(0, prefs.getInt("sdvc_last_boost", 0)) : 0;
+        }
+
         int stepKmh = prefs.getInt("sdvc_step_kmh", 10);   // Standard: +1 pro 10 km/h (0 = Aus)
         int maxBoost = prefs.getInt("sdvc_max_boost", 10); // Standard-Deckelung: max. +10 Stufen
         if (stepKmh <= 0 || maxBoost <= 0) {
             if (sdvcCurrentBoost > 0) {
                 stepChoicewayVolume(-sdvcCurrentBoost);
                 sdvcCurrentBoost = 0;
+                if (prefs != null) prefs.edit().putInt("sdvc_last_boost", 0).apply();
             }
             updateSdvcPill();
             return;
@@ -11754,13 +11828,14 @@ public class Main extends Activity {
             if (delta != 0) {
                 stepChoicewayVolume(delta);
                 sdvcCurrentBoost = targetBoost;
+                if (prefs != null) prefs.edit().putInt("sdvc_last_boost", sdvcCurrentBoost).apply();
             }
             updateSdvcPill();
         } catch (Throwable ignored) { }
     }
 
     // Choiceway Lautstärke Ende
-    
+
 
     private View.OnClickListener mediaClick(final int code) {
         return new View.OnClickListener() {
