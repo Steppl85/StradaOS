@@ -169,6 +169,17 @@ public class Main extends Activity {
     private Nav.ManeuverView navTurnIc, topNavIc;
     private Nav.LaneStripView navLaneView;
     private TextView navDistTv, navStepTv, navEtaTv, speedSignTv, camBadgeTv, topNavDistTv;
+
+    private LinearLayout speedBlitzerPill;
+    private View blitzerStatusDot;
+    private TextView pillSpeedTv, pillBlitzerTv, pillLimitSignTv;
+    private ImageView pillLimitIconIv;
+    private View pillBarBg, pillBarFg;
+    private boolean blitzerSvcActive, blitzerWarnActive;
+    private String blitzerWarnText = "", blitzerLimit = "";
+    private Bitmap blitzerIconBmp;
+    private int blitzerProg = -1, blitzerMax = -1;
+    
     private final List<Nav.Place> pendingStops = new ArrayList<Nav.Place>();
     private LiveMapView liveMap;
     private MediaWatcher mediaWatcher;
@@ -306,6 +317,25 @@ public class Main extends Activity {
                 h.post(new Runnable() { public void run() { applyAaNotif(art, texts); } });
             }
         };
+
+        MediaListener.blitzerListener = new MediaListener.BlitzerListener() {
+            public void onBlitzerState(final boolean svc, final boolean alert, final String title, final String text,
+                                       final String limit, final Bitmap icon, final int prog, final int max) {
+                h.post(new Runnable() {
+                    public void run() {
+                        blitzerSvcActive = svc;
+                        blitzerWarnActive = alert;
+                        blitzerWarnText = title.isEmpty() ? text : (text.isEmpty() ? title : title + " · " + text);
+                        blitzerLimit = limit;
+                        blitzerIconBmp = icon;
+                        blitzerProg = prog;
+                        blitzerMax = max;
+                        updateSpeedBlitzerPill();
+                    }
+                });
+            }
+        };
+
         if (SDK >= 21) {
             try {
                 mediaWatcher = new MediaWatcher(this, new NowPlaying.Listener() {
@@ -510,6 +540,7 @@ public class Main extends Activity {
         h.removeCallbacks(btTicker);
         h.removeCallbacks(aaWait);
         try { if (mediaWatcher != null) mediaWatcher.stop(); } catch (Throwable ignored) { }
+        MediaListener.blitzerListener = null;
         try { if (hcn != null) hcn.stop(); } catch (Throwable ignored) { }
         try { lm.removeUpdates(odoListener); } catch (Throwable ignored) { }
         odoRunning = false;
@@ -3742,6 +3773,69 @@ public class Main extends Activity {
         panel.setBackground(round(faroT ? Faro.glass(LIGHT) : (CARD & 0x00FFFFFF) | 0xEB000000, 16));
         place(card, panel, 12 + insL, panelY, panelW, 84);
         if (!hasPanel) panel.setVisibility(View.GONE);
+
+        // Blitzer Pille Start
+
+        speedBlitzerPill = new LinearLayout(this);
+        speedBlitzerPill.setOrientation(LinearLayout.VERTICAL);
+        speedBlitzerPill.setPadding(Math.round(16 * s), Math.round(10 * s), Math.round(16 * s), Math.round(10 * s));
+
+        LinearLayout topLine = new LinearLayout(this);
+        topLine.setGravity(Gravity.CENTER_VERTICAL);
+
+        blitzerStatusDot = new View(this);
+        blitzerStatusDot.setBackground(round(MUTED, 5));
+        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(Math.round(10 * s), Math.round(10 * s));
+        dotLp.rightMargin = Math.round(8 * s);
+        topLine.addView(blitzerStatusDot, dotLp);
+
+        pillSpeedTv = tv("-- km/h", 22, TEXT, true);
+        topLine.addView(pillSpeedTv);
+
+        pillLimitSignTv = tv("", 15, 0xFF181A1F, true);
+        pillLimitSignTv.setGravity(Gravity.CENTER);
+        GradientDrawable signBg = new GradientDrawable();
+        signBg.setShape(GradientDrawable.OVAL);
+        signBg.setColor(0xFFFDFDFE);
+        signBg.setStroke(Math.max(2, Math.round(3.5f * s)), 0xFFD92B2B);
+        pillLimitSignTv.setBackground(signBg);
+        LinearLayout.LayoutParams signLp = new LinearLayout.LayoutParams(Math.round(38 * s), Math.round(38 * s));
+        signLp.leftMargin = Math.round(12 * s);
+        pillLimitSignTv.setVisibility(View.GONE);
+        topLine.addView(pillLimitSignTv, signLp);
+
+        pillLimitIconIv = new ImageView(this);
+        pillLimitIconIv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(Math.round(38 * s), Math.round(38 * s));
+        iconLp.leftMargin = Math.round(12 * s);
+        pillLimitIconIv.setVisibility(View.GONE);
+        topLine.addView(pillLimitIconIv, iconLp);
+
+        pillBlitzerTv = tv("", 15, Color.WHITE, true);
+        pillBlitzerTv.setPadding(Math.round(10 * s), 0, 0, 0);
+        pillBlitzerTv.setVisibility(View.GONE);
+        topLine.addView(pillBlitzerTv);
+
+        speedBlitzerPill.addView(topLine);
+
+        FrameLayout barWrap = new FrameLayout(this);
+        pillBarBg = barWrap;
+        barWrap.setBackground(round(0x4DFFFFFF, 3));
+        pillBarFg = new View(this);
+        pillBarFg.setBackground(round(Color.WHITE, 3));
+        barWrap.addView(pillBarFg, new FrameLayout.LayoutParams(0, -1));
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(-1, Math.round(6 * s));
+        barLp.topMargin = Math.round(7 * s);
+        barWrap.setVisibility(View.GONE);
+        speedBlitzerPill.addView(barWrap, barLp);
+
+        FrameLayout.LayoutParams pillLp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.RIGHT);
+        pillLp.rightMargin = Math.round(14 * s);
+        pillLp.bottomMargin = Math.round((hasPanel ? 104 : 16) * s);
+        card.addView(speedBlitzerPill, pillLp);
+        updateSpeedBlitzerPill();
+
+        // Blitzer Pille Ende
 
         // botón redondo del navegador: tamaño, lado u oculto (Tinoyevski #18, Andrés). Normal = el de siempre.
         int nbSize = prefs.getInt("nav_btn_size", 0);   // 0 normal, 1 grande, 2 muy grande, 3 oculto
@@ -11668,7 +11762,79 @@ public class Main extends Activity {
         gpsTv.setText(fromObd ? "OBD" : ok ? "GPS" : I18n.t(gs == 1 ? "Sin permiso" : gs == 2 ? "GPS apagado" : "Buscando GPS"));
         gpsDot.setBackground(round(ok ? 0xFF3DDC84 : MUTED, 4));
         updateMapTag();
+
+        // Blitzer Pille Anfang
+
+        updateSpeedBlitzerPill();
     }
+
+    private void updateSpeedBlitzerPill() {
+        if (speedBlitzerPill == null) return;
+
+        boolean ok = speedFromObd || lastOk;
+        float kmh = speedFromObd ? obdKmh() : lastKmh;
+        float conv = useMph() ? kmh * 0.621371f : kmh;
+        if (!speedFromObd) conv = speedFix(conv);
+        String unit = useMph() ? " mph" : " km/h";
+        pillSpeedTv.setText(ok ? Math.round(kmh < 2 ? 0 : conv) + unit : "--" + unit);
+
+        blitzerStatusDot.setBackground(round(blitzerSvcActive ? 0xFF3DDC84 : MUTED, 5));
+
+        if (blitzerWarnActive) {
+            GradientDrawable warnBg = round(0x80D92B2B, 22);
+            warnBg.setStroke(Math.max(2, Math.round(2 * s)), 0xCCFF5252);
+            speedBlitzerPill.setBackground(warnBg);
+            pillSpeedTv.setTextColor(Color.WHITE);
+
+            if (!blitzerLimit.isEmpty()) {
+                pillLimitSignTv.setText(blitzerLimit);
+                pillLimitSignTv.setVisibility(View.VISIBLE);
+                pillLimitIconIv.setVisibility(View.GONE);
+            } else if (blitzerIconBmp != null) {
+                pillLimitIconIv.setImageBitmap(blitzerIconBmp);
+                pillLimitIconIv.setVisibility(View.VISIBLE);
+                pillLimitSignTv.setVisibility(View.GONE);
+            } else {
+                pillLimitSignTv.setVisibility(View.GONE);
+                pillLimitIconIv.setVisibility(View.GONE);
+            }
+
+            if (!blitzerWarnText.isEmpty()) {
+                pillBlitzerTv.setText(blitzerWarnText);
+                pillBlitzerTv.setVisibility(View.VISIBLE);
+            } else {
+                pillBlitzerTv.setVisibility(View.GONE);
+            }
+
+            if (blitzerMax > 0 && blitzerProg >= 0) {
+                pillBarBg.setVisibility(View.VISIBLE);
+                final float frac = Math.max(0f, Math.min(1f, blitzerProg / (float) blitzerMax));
+                pillBarBg.post(new Runnable() {
+                    public void run() {
+                        ViewGroup.LayoutParams lp = pillBarFg.getLayoutParams();
+                        lp.width = Math.max(Math.round(4 * s), Math.round(pillBarBg.getWidth() * frac));
+                        pillBarFg.setLayoutParams(lp);
+                    }
+                });
+            } else {
+                pillBarBg.setVisibility(View.GONE);
+            }
+        } else {
+            GradientDrawable normBg = round((CARD & 0x00FFFFFF) | 0xE6000000, 22);
+            normBg.setStroke(Math.max(1, Math.round(1 * s)), BTN);
+            speedBlitzerPill.setBackground(normBg);
+            pillSpeedTv.setTextColor(TEXT);
+            pillLimitSignTv.setVisibility(View.GONE);
+            pillLimitIconIv.setVisibility(View.GONE);
+            pillBlitzerTv.setVisibility(View.GONE);
+            pillBarBg.setVisibility(View.GONE);
+        }
+        speedBlitzerPill.bringToFront();
+    }
+
+    // Blitzer Pille Ende
+
+        
 
     //Choiceway Lautstärke Anfang
     
