@@ -1,0 +1,6 @@
+2027-01-01 18:35:09 · v2.51.0-prueba · Android 6.0 (API 23) · unknown Android SDK built for x86
+PRUEBA verificar-apk: propio=true otro=false
+
+2027-01-01 18:36:43 · v2.51.0-prueba · Android 6.0 (API 23) · unknown Android SDK built for x86
+PRUEBA odo-sim: ok=true sumo=7.4492188 esperado=7.450246
+

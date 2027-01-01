@@ -1,0 +1,1497 @@
+--------- beginning of /dev/log/main
+D/AndroidRuntime( 1965): 
+D/AndroidRuntime( 1965): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 1965): CheckJNI is ON
+D/dalvikvm( 1965): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 1965): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 1965): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 1965): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 1965): Calling main entry com.android.commands.am.Am
+D/PermissionCache( 1137): checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (42 us)
+D/AndroidRuntime( 1965): Shutting down VM
+I/AndroidRuntime( 1965): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 1965): GC_CONCURRENT freed 96K, 77% free 474K/2048K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 1975): Not late-enabling CheckJNI (already on)
+E/Trace   ( 1975): error opening trace file: Permission denied (13)
+D/EGL_emulation( 1739): eglMakeCurrent: 0xb8c67900: ver 2 0
+D/dalvikvm( 1975): WAIT_FOR_CONCURRENT_GC blocked 0ms
+I/ActivityThread( 1975): Pub com.stradaos.launcher.debug.apk: com.stradaos.launcher.ApkProvider
+--------- beginning of /dev/log/system
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main u=0} from pid 1965
+W/WindowManager( 1366): Failure taking screenshot for (315x184) to layer 21005
+I/ActivityManager( 1366): Start proc com.stradaos.launcher.debug for activity com.stradaos.launcher.debug/com.stradaos.launcher.Main: pid=1975 uid=10044 gids={3003, 1028, 1015, 3002, 3001}
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.backupRestore
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x000c
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.backupSave
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x000e
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.btExport
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x000e
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.chooseMapToDownload
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x0018
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): GC_CONCURRENT freed 300K, 7% free 6099K/6535K, paused 0ms+12ms, total 13ms
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.gpsState
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x0008
+I/dalvikvm( 1975): Could not find method android.view.Window.getInsetsController, referenced from method com.stradaos.launcher.Main.immersive
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 862: Landroid/view/Window;.getInsetsController ()Landroid/view/WindowInsetsController;
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x009a
+I/dalvikvm( 1975): Could not find method android.view.Window.setStatusBarColor, referenced from method com.stradaos.launcher.Main.immersive
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 872: Landroid/view/Window;.setStatusBarColor (I)V
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x0069
+I/dalvikvm( 1975): Could not find method android.view.Window.setStatusBarContrastEnforced, referenced from method com.stradaos.launcher.Main.immersive
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 873: Landroid/view/Window;.setStatusBarContrastEnforced (Z)V
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x007d
+W/dalvikvm( 1975): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 1975): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+E/dalvikvm( 1975): Could not find class 'com.stradaos.launcher.MediaListener', referenced from method com.stradaos.launcher.Main.notifAccessAdb
+W/dalvikvm( 1975): VFY: unable to resolve const-class 1409 (Lcom/stradaos/launcher/MediaListener;) in Lcom/stradaos/launcher/Main;
+D/dalvikvm( 1975): VFY: replacing opcode 0x1c at 0x0013
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.pickMapFile
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x0008
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 2457600
+W/dalvikvm( 1975): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 1975): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 1975): VFY: unable to resolve static field 3556 (connected) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 1975): VFY: replacing opcode 0x63 at 0x0129
+W/dalvikvm( 1975): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 1975): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 1975): VFY: unable to resolve static field 3556 (connected) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 1975): VFY: replacing opcode 0x63 at 0x028a
+I/dalvikvm( 1975): Could not find method android.telephony.TelephonyManager.getSignalStrength, referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 702: Landroid/telephony/TelephonyManager;.getSignalStrength ()Landroid/telephony/SignalStrength;
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x0030
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x0046
+E/dalvikvm( 1975): Could not find class 'android.telephony.CellInfoLte', referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 1975): VFY: unable to resolve instanceof 207 (Landroid/telephony/CellInfoLte;) in Lcom/stradaos/launcher/Main;
+D/dalvikvm( 1975): VFY: replacing opcode 0x20 at 0x0069
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x00ad
+I/dalvikvm( 1975): Could not find method android.telephony.TelephonyManager.getDataNetworkType, referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 700: Landroid/telephony/TelephonyManager;.getDataNetworkType ()I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x00b9
+I/dalvikvm( 1975): Could not find method android.widget.FrameLayout.setElevation, referenced from method com.stradaos.launcher.Main.videoMode
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 948: Landroid/widget/FrameLayout;.setElevation (F)V
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x012b
+W/dalvikvm( 1975): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 1975): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 1975): VFY: unable to resolve static field 3555 (blitzerListener) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 1975): VFY: replacing opcode 0x69 at 0x0237
+W/dalvikvm( 1975): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 1975): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 1975): VFY: unable to resolve static field 3555 (blitzerListener) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 1975): VFY: replacing opcode 0x69 at 0x0088
+I/dalvikvm( 1975): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.onResume
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x0061
+W/dalvikvm( 1975): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 1975): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 1975): VFY: unable to resolve static field 3556 (connected) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 1975): VFY: replacing opcode 0x63 at 0x0064
+D/dalvikvm( 1975): GC_CONCURRENT freed 235K, 4% free 6468K/6727K, paused 0ms+0ms, total 3ms
+D/dalvikvm( 1975): WAIT_FOR_CONCURRENT_GC blocked 0ms
+W/SurfaceTexture( 1137): [Starting com.stradaos.launcher.debug] updateTexImage: clearing GL error: 0x502
+D/EGL_emulation( 1739): eglMakeCurrent: 0xb8c67900: ver 2 0
+D/dalvikvm( 1975): GC_CONCURRENT freed 221K, 6% free 6748K/7111K, paused 11ms+1ms, total 13ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): GC_CONCURRENT freed 247K, 5% free 7023K/7367K, paused 1ms+0ms, total 7ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1975): WAIT_FOR_CONCURRENT_GC blocked 6ms
+D/dalvikvm( 1975): GC_FOR_ALLOC freed 113K, 7% free 7163K/7623K, paused 5ms, total 5ms
+I/dalvikvm-heap( 1975): Grow heap (frag case) to 7.537MB for 471738-byte allocation
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): GC_CONCURRENT freed <1K, 7% free 7624K/8135K, paused 10ms+1ms, total 12ms
+D/dalvikvm( 1975): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1975): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1975): GC_FOR_ALLOC freed 227K, 9% free 7403K/8135K, paused 6ms, total 6ms
+I/dalvikvm-heap( 1975): Grow heap (frag case) to 7.545MB for 235875-byte allocation
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): GC_FOR_ALLOC freed 0K, 10% free 7634K/8391K, paused 13ms, total 13ms
+D/dalvikvm( 1975): GC_FOR_ALLOC freed 3K, 10% free 7635K/8391K, paused 4ms, total 4ms
+I/dalvikvm-heap( 1975): Grow heap (frag case) to 7.997MB for 471738-byte allocation
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): GC_FOR_ALLOC freed 0K, 10% free 8096K/8903K, paused 12ms, total 12ms
+D/dalvikvm( 1975): GC_CONCURRENT freed 13K, 9% free 8109K/8903K, paused 10ms+10ms, total 22ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+I/LocationManagerService( 1366): request gps (pid 1975) 2000 2000
+W/ActivityManager( 1366): Unable to start service Intent { act=com.szchoiceway.eventcenter.EventService pkg=com.szchoiceway.eventcenter }: not found
+D/PhoneStatusBar( 1468): addNotification score=10
+D/dalvikvm( 1975): GC_CONCURRENT freed 620K, 8% free 8194K/8903K, paused 10ms+1ms, total 16ms
+I/dalvikvm( 1975): Could not find method android.os.StatFs.getAvailableBytes, referenced from method com.stradaos.launcher.MapDownload.free
+W/dalvikvm( 1975): VFY: unable to resolve virtual method 660: Landroid/os/StatFs;.getAvailableBytes ()J
+D/dalvikvm( 1975): VFY: replacing opcode 0x6e at 0x000f
+E/SurfaceFlinger( 1137): GL error 0x0502
+I/dalvikvm( 1975): DexOpt: access denied from Lcom/stradaos/launcher/NotifArt; to field Landroid/app/Notification;.extras
+W/dalvikvm( 1975): VFY: unable to resolve instance field 11
+D/dalvikvm( 1975): VFY: replacing opcode 0x54 at 0x0007
+D/AndroidRuntime( 1975): Shutting down VM
+W/dalvikvm( 1975): threadid=1: thread exiting with uncaught exception (group=0x96628228)
+E/AndroidRuntime( 1975): FATAL EXCEPTION: main
+E/AndroidRuntime( 1975): java.lang.NoClassDefFoundError: com.stradaos.launcher.MediaListener
+E/AndroidRuntime( 1975): 	at com.stradaos.launcher.Main.onCreate(Main.java:321)
+E/AndroidRuntime( 1975): 	at android.app.Activity.performCreate(Activity.java:5008)
+E/AndroidRuntime( 1975): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1079)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2023)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2084)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread.access$600(ActivityThread.java:130)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1195)
+E/AndroidRuntime( 1975): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime( 1975): 	at android.os.Looper.loop(Looper.java:137)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread.main(ActivityThread.java:4745)
+E/AndroidRuntime( 1975): 	at java.lang.reflect.Method.invokeNative(Native Method)
+E/AndroidRuntime( 1975): 	at java.lang.reflect.Method.invoke(Method.java:511)
+E/AndroidRuntime( 1975): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:786)
+E/AndroidRuntime( 1975): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:553)
+E/AndroidRuntime( 1975): 	at dalvik.system.NativeStart.main(Native Method)
+W/ActivityManager( 1366):   Force finishing activity com.stradaos.launcher.debug/com.stradaos.launcher.Main
+W/WindowManager( 1366): Failure taking screenshot for (302x176) to layer 22010
+D/dalvikvm( 1366): GREF has increased to 501
+D/dalvikvm( 1975): GC_CONCURRENT freed 460K, 7% free 8453K/9031K, paused 10ms+1ms, total 12ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): GC_CONCURRENT freed 448K, 7% free 8784K/9351K, paused 1ms+0ms, total 6ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 180224
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/        ( 1366): HostConnection::get() New Host Connection established 0xb8e83d88, tid 1380
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): GC_CONCURRENT freed 1560K, 18% free 8089K/9799K, paused 0ms+0ms, total 5ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/ActivityManager( 1366): Activity pause timeout for ActivityRecord{96feab30 com.stradaos.launcher.debug/com.stradaos.launcher.Main}
+D/EGL_emulation( 1739): eglMakeCurrent: 0xb8c67900: ver 2 0
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1739): GC_FOR_ALLOC freed 2996K, 28% free 8231K/11335K, paused 2ms, total 3ms
+I/dalvikvm-heap( 1739): Grow heap (frag case) to 10.375MB for 2355212-byte allocation
+D/dalvikvm( 1739): GC_FOR_ALLOC freed 22K, 8% free 10509K/11335K, paused 2ms, total 2ms
+D/dalvikvm( 1739): GC_CONCURRENT freed 0K, 8% free 10509K/11335K, paused 0ms+0ms, total 1ms
+W/SurfaceTexture( 1137): [com.android.launcher/com.android.launcher2.Launcher] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [com.android.launcher/com.android.launcher2.Launcher] updateTexImage: clearing GL error: 0x502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 180224
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 180224
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/ActivityManager( 1366): Activity destroy timeout for ActivityRecord{96feab30 com.stradaos.launcher.debug/com.stradaos.launcher.Main}
+D/AndroidRuntime( 2000): 
+D/AndroidRuntime( 2000): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2000): CheckJNI is ON
+D/dalvikvm( 2000): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2000): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2000): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2000): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2000): Calling main entry com.android.commands.input.Input
+I/Input   ( 2000): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=45756, downTime=45756, deviceId=-1, source=0x101 }
+I/Input   ( 2000): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=45756, downTime=45756, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2000): Shutting down VM
+I/AndroidRuntime( 2000): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2000): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2012): 
+D/AndroidRuntime( 2012): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2012): CheckJNI is ON
+D/dalvikvm( 2012): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2012): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2012): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2012): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2012): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2012): Shutting down VM
+D/dalvikvm( 2012): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/AndroidRuntime( 2012): NOTE: attach of thread 'Binder_3' failed
+D/EGL_emulation( 1739): eglMakeCurrent: 0xb8c67900: ver 2 0
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2012
+W/WindowManager( 1366): Failure taking screenshot for (315x184) to layer 21005
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 2457600
+W/SurfaceTexture( 1137): [Starting com.stradaos.launcher.debug] updateTexImage: clearing GL error: 0x502
+D/EGL_emulation( 1739): eglMakeCurrent: 0xb8c67900: ver 2 0
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+W/ActivityManager( 1366): Launch timeout has expired, giving up wake lock!
+W/ActivityManager( 1366): Activity idle timeout for ActivityRecord{96e8a5f0 com.stradaos.launcher.debug/com.stradaos.launcher.Main}
+D/dalvikvm( 1366): GC_CONCURRENT freed 290K, 49% free 8395K/16327K, paused 1ms+0ms, total 4ms
+D/AndroidRuntime( 2028): 
+D/AndroidRuntime( 2028): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2028): CheckJNI is ON
+D/dalvikvm( 2028): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2028): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2028): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2028): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2028): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2028): Shutting down VM
+D/dalvikvm( 2028): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2028
+D/AndroidRuntime( 2044): 
+D/AndroidRuntime( 2044): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2044): CheckJNI is ON
+D/dalvikvm( 2044): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2044): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2044): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2044): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2044): Calling main entry com.android.commands.input.Input
+I/Input   ( 2044): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=68612, downTime=68612, deviceId=-1, source=0x101 }
+I/Input   ( 2044): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=68612, downTime=68612, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2044): Shutting down VM
+D/dalvikvm( 2044): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2056): 
+D/AndroidRuntime( 2056): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2056): CheckJNI is ON
+D/dalvikvm( 2056): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2056): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2056): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2056): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2056): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2056): Shutting down VM
+D/dalvikvm( 2056): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2056
+D/AndroidRuntime( 2072): 
+D/AndroidRuntime( 2072): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2072): CheckJNI is ON
+D/dalvikvm( 2072): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2072): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2072): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2072): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2072): Calling main entry com.android.commands.input.Input
+I/Input   ( 2072): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=79133, downTime=79133, deviceId=-1, source=0x101 }
+I/Input   ( 2072): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=79133, downTime=79133, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2072): Shutting down VM
+D/dalvikvm( 2072): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2084): 
+D/AndroidRuntime( 2084): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2084): CheckJNI is ON
+D/dalvikvm( 2084): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2084): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2084): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2084): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2084): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2084): Shutting down VM
+D/dalvikvm( 2084): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2084
+D/AndroidRuntime( 2100): 
+D/AndroidRuntime( 2100): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2100): CheckJNI is ON
+D/dalvikvm( 2100): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2100): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2100): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2100): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2100): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2100): Shutting down VM
+I/AndroidRuntime( 2100): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2100): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2100
+E/ThrottleService( 1366): problem during onPollAlarm: java.lang.IllegalStateException: problem parsing stats: java.io.FileNotFoundException: /proc/net/xt_qtaguid/iface_stat_all: open failed: ENOENT (No such file or directory)
+D/AndroidRuntime( 2116): 
+D/AndroidRuntime( 2116): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2116): CheckJNI is ON
+D/dalvikvm( 2116): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2116): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2116): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2116): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2116): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2116): Shutting down VM
+D/dalvikvm( 2116): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/AndroidRuntime( 2116): NOTE: attach of thread 'Binder_3' failed
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2116
+D/AndroidRuntime( 2132): 
+D/AndroidRuntime( 2132): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2132): CheckJNI is ON
+D/dalvikvm( 2132): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2132): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2132): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2132): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2132): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2132): Shutting down VM
+I/AndroidRuntime( 2132): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2132): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2132
+W/BroadcastQueue( 1366): Timeout of broadcast BroadcastRecord{971b3878 android.intent.action.TIME_TICK} - receiver=android.os.BinderProxy@9726bff0, started 60000ms ago
+W/BroadcastQueue( 1366): Receiver during timeout: BroadcastFilter{971c2500 ReceiverList{971c2488 1975 com.stradaos.launcher.debug/10044 remote:9726bff0}}
+I/ActivityManager( 1366): Crashing app skipping ANR: ProcessRecord{96e86728 1975:com.stradaos.launcher.debug/u0a44} Broadcast of Intent { act=android.intent.action.TIME_TICK flg=0x40000014 (has extras) }
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 2148): 
+D/AndroidRuntime( 2148): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2148): CheckJNI is ON
+D/dalvikvm( 2148): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2148): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2148): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2148): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2148): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2148): Shutting down VM
+D/dalvikvm( 2148): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2148
+D/AndroidRuntime( 2164): 
+D/AndroidRuntime( 2164): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2164): CheckJNI is ON
+D/dalvikvm( 2164): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2164): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2164): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2164): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2164): Calling main entry com.android.commands.input.Input
+I/Input   ( 2164): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=122837, downTime=122837, deviceId=-1, source=0x101 }
+I/Input   ( 2164): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=122837, downTime=122837, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2164): Shutting down VM
+D/dalvikvm( 2164): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2176): 
+D/AndroidRuntime( 2176): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2176): CheckJNI is ON
+D/dalvikvm( 2176): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2176): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2176): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2176): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2176): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2176): Shutting down VM
+I/AndroidRuntime( 2176): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2176): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2176
+D/AndroidRuntime( 2192): 
+D/AndroidRuntime( 2192): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2192): CheckJNI is ON
+D/dalvikvm( 2192): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2192): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2192): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2192): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2192): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2192): Shutting down VM
+D/dalvikvm( 2192): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2192
+D/AndroidRuntime( 2204): 
+D/AndroidRuntime( 2204): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2204): CheckJNI is ON
+D/dalvikvm( 2204): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2204): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2204): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2204): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2204): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2204): Shutting down VM
+D/dalvikvm( 2204): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2204
+D/AndroidRuntime( 2220): 
+D/AndroidRuntime( 2220): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2220): CheckJNI is ON
+D/dalvikvm( 2220): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2220): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2220): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2220): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2220): Calling main entry com.android.commands.input.Input
+I/Input   ( 2220): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=145881, downTime=145881, deviceId=-1, source=0x101 }
+I/Input   ( 2220): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=145881, downTime=145881, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2220): Shutting down VM
+D/dalvikvm( 2220): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2232): 
+D/AndroidRuntime( 2232): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2232): CheckJNI is ON
+D/dalvikvm( 2232): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2232): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2232): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2232): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2232): Calling main entry com.android.commands.am.Am
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2232
+D/AndroidRuntime( 2232): Shutting down VM
+D/dalvikvm( 2232): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2248): 
+D/AndroidRuntime( 2248): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2248): CheckJNI is ON
+D/dalvikvm( 2248): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2248): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2248): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2248): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2248): Calling main entry com.android.commands.input.Input
+I/Input   ( 2248): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=155401, downTime=155401, deviceId=-1, source=0x101 }
+I/Input   ( 2248): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=155401, downTime=155401, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2248): Shutting down VM
+D/dalvikvm( 2248): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2260): 
+D/AndroidRuntime( 2260): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2260): CheckJNI is ON
+D/dalvikvm( 2260): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2260): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2260): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2260): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2260): Calling main entry com.android.commands.input.Input
+I/Input   ( 2260): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=157629, downTime=157629, deviceId=-1, source=0x101 }
+I/Input   ( 2260): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=157629, downTime=157629, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2260): Shutting down VM
+D/dalvikvm( 2260): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2272): 
+D/AndroidRuntime( 2272): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2272): CheckJNI is ON
+D/dalvikvm( 2272): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2272): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2272): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2272): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2272): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2272): Shutting down VM
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2272
+D/dalvikvm( 2272): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2288): 
+D/AndroidRuntime( 2288): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2288): CheckJNI is ON
+D/dalvikvm( 2288): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2288): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2288): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2288): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2288): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2288): Shutting down VM
+D/dalvikvm( 2288): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2288
+W/BroadcastQueue( 1366): Timeout of broadcast BroadcastRecord{9750a4c8 android.intent.action.TIME_TICK} - receiver=android.os.BinderProxy@9726bff0, started 60000ms ago
+W/BroadcastQueue( 1366): Receiver during timeout: BroadcastFilter{971c2500 ReceiverList{971c2488 1975 com.stradaos.launcher.debug/10044 remote:9726bff0}}
+I/ActivityManager( 1366): Crashing app skipping ANR: ProcessRecord{96e86728 1975:com.stradaos.launcher.debug/u0a44} Broadcast of Intent { act=android.intent.action.TIME_TICK flg=0x40000014 (has extras) }
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 2304): 
+D/AndroidRuntime( 2304): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2304): CheckJNI is ON
+D/dalvikvm( 2304): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2304): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2304): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2304): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2304): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2304): Shutting down VM
+D/dalvikvm( 2304): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2304
+D/AndroidRuntime( 2320): 
+D/AndroidRuntime( 2320): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2320): CheckJNI is ON
+D/dalvikvm( 2320): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2320): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2320): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2320): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2320): Calling main entry com.android.commands.input.Input
+I/Input   ( 2320): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=184736, downTime=184736, deviceId=-1, source=0x101 }
+I/Input   ( 2320): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=184736, downTime=184736, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2320): Shutting down VM
+D/dalvikvm( 2320): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+1ms, total 1ms
+D/AndroidRuntime( 2332): 
+D/AndroidRuntime( 2332): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2332): CheckJNI is ON
+D/dalvikvm( 2332): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2332): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2332): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2332): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2332): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2332): Shutting down VM
+D/dalvikvm( 2332): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2332
+D/AndroidRuntime( 2348): 
+D/AndroidRuntime( 2348): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2348): CheckJNI is ON
+D/dalvikvm( 2348): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2348): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2348): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2348): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2348): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2348): Shutting down VM
+I/AndroidRuntime( 2348): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2348): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 1ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2348
+D/AndroidRuntime( 2364): 
+D/AndroidRuntime( 2364): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2364): CheckJNI is ON
+D/dalvikvm( 2364): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2364): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2364): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2364): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2364): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2364): Shutting down VM
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2364
+D/dalvikvm( 2364): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2376): 
+D/AndroidRuntime( 2376): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2376): CheckJNI is ON
+D/dalvikvm( 2376): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2376): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2376): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2376): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2376): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2376): Shutting down VM
+I/AndroidRuntime( 2376): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2376): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2376
+D/AndroidRuntime( 2392): 
+D/AndroidRuntime( 2392): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2392): CheckJNI is ON
+D/dalvikvm( 2392): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2392): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2392): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2392): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2392): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2392): Shutting down VM
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2392
+D/dalvikvm( 2392): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 1ms+0ms, total 1ms
+D/AndroidRuntime( 2408): 
+D/AndroidRuntime( 2408): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2408): CheckJNI is ON
+D/dalvikvm( 2408): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2408): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2408): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2408): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2408): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2408): Shutting down VM
+I/AndroidRuntime( 2408): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2408): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2408
+W/BroadcastQueue( 1366): Timeout of broadcast BroadcastRecord{97508f30 android.intent.action.TIME_TICK} - receiver=android.os.BinderProxy@9726bff0, started 60000ms ago
+W/BroadcastQueue( 1366): Receiver during timeout: BroadcastFilter{971c2500 ReceiverList{971c2488 1975 com.stradaos.launcher.debug/10044 remote:9726bff0}}
+I/ActivityManager( 1366): Crashing app skipping ANR: ProcessRecord{96e86728 1975:com.stradaos.launcher.debug/u0a44} Broadcast of Intent { act=android.intent.action.TIME_TICK flg=0x40000014 (has extras) }
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 2424): 
+D/AndroidRuntime( 2424): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2424): CheckJNI is ON
+D/dalvikvm( 2424): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2424): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2424): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2424): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2424): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2424): Shutting down VM
+I/AndroidRuntime( 2424): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2424): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 1ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2424
+D/AndroidRuntime( 2440): 
+D/AndroidRuntime( 2440): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2440): CheckJNI is ON
+D/dalvikvm( 2440): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2440): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2440): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2440): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2440): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2440): Shutting down VM
+I/AndroidRuntime( 2440): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2440): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2440
+D/AndroidRuntime( 2456): 
+D/AndroidRuntime( 2456): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2456): CheckJNI is ON
+D/dalvikvm( 2456): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2456): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2456): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2456): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2456): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2456): Shutting down VM
+I/AndroidRuntime( 2456): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2456): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2456
+D/AndroidRuntime( 2472): 
+D/AndroidRuntime( 2472): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2472): CheckJNI is ON
+D/dalvikvm( 2472): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2472): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2472): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2472): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2472): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2472): Shutting down VM
+I/AndroidRuntime( 2472): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2472): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2472
+D/AndroidRuntime( 2488): 
+D/AndroidRuntime( 2488): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2488): CheckJNI is ON
+D/dalvikvm( 2488): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2488): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2488): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2488): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2488): Calling main entry com.android.commands.input.Input
+I/Input   ( 2488): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=261828, downTime=261828, deviceId=-1, source=0x101 }
+I/Input   ( 2488): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=261828, downTime=261828, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2488): Shutting down VM
+I/AndroidRuntime( 2488): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2488): GC_CONCURRENT freed 98K, 79% free 440K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2500): 
+D/AndroidRuntime( 2500): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2500): CheckJNI is ON
+D/dalvikvm( 2500): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2500): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2500): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2500): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2500): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2500): Shutting down VM
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2500
+D/dalvikvm( 2500): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2516): 
+D/AndroidRuntime( 2516): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2516): CheckJNI is ON
+D/dalvikvm( 2516): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2516): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2516): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2516): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2516): Calling main entry com.android.commands.input.Input
+I/Input   ( 2516): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=272353, downTime=272353, deviceId=-1, source=0x101 }
+I/Input   ( 2516): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=272353, downTime=272353, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2516): Shutting down VM
+I/AndroidRuntime( 2516): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2516): GC_CONCURRENT freed 98K, 79% free 440K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2528): 
+D/AndroidRuntime( 2528): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2528): CheckJNI is ON
+D/dalvikvm( 2528): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2528): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2528): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2528): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2528): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2528): Shutting down VM
+D/dalvikvm( 2528): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2528
+D/AndroidRuntime( 2544): 
+D/AndroidRuntime( 2544): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2544): CheckJNI is ON
+D/dalvikvm( 2544): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2544): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2544): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2544): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2544): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2544): Shutting down VM
+I/AndroidRuntime( 2544): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2544): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2544
+D/AndroidRuntime( 2560): 
+D/AndroidRuntime( 2560): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2560): CheckJNI is ON
+D/dalvikvm( 2560): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2560): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2560): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2560): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2560): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2560): Shutting down VM
+D/dalvikvm( 2560): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2560
+W/BroadcastQueue( 1366): Timeout of broadcast BroadcastRecord{96e6fd60 android.intent.action.TIME_TICK} - receiver=android.os.BinderProxy@9726bff0, started 60000ms ago
+W/BroadcastQueue( 1366): Receiver during timeout: BroadcastFilter{971c2500 ReceiverList{971c2488 1975 com.stradaos.launcher.debug/10044 remote:9726bff0}}
+D/dalvikvm( 1366): GC_CONCURRENT freed 560K, 49% free 8335K/16327K, paused 10ms+1ms, total 14ms
+I/ActivityManager( 1366): Crashing app skipping ANR: ProcessRecord{96e86728 1975:com.stradaos.launcher.debug/u0a44} Broadcast of Intent { act=android.intent.action.TIME_TICK flg=0x40000014 (has extras) }
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 2576): 
+D/AndroidRuntime( 2576): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2576): CheckJNI is ON
+D/dalvikvm( 2576): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2576): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2576): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2576): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2576): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2576): Shutting down VM
+D/dalvikvm( 2576): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 1ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2576
+D/AndroidRuntime( 2588): 
+D/AndroidRuntime( 2588): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2588): CheckJNI is ON
+D/dalvikvm( 2588): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2588): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2588): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2588): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2588): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2588): Shutting down VM
+D/dalvikvm( 2588): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2588
+D/AndroidRuntime( 2600): 
+D/AndroidRuntime( 2600): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2600): CheckJNI is ON
+D/dalvikvm( 2600): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2600): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2600): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2600): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2600): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2600): Shutting down VM
+I/AndroidRuntime( 2600): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2600): GC_CONCURRENT freed 94K, 79% free 444K/2048K, paused 0ms+0ms, total 1ms
+I/WindowManager( 1366): Using new display size: 1024x600
+D/AndroidRuntime( 2612): 
+D/AndroidRuntime( 2612): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2612): CheckJNI is ON
+D/dalvikvm( 2612): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2612): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2612): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2612): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2612): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2612): Shutting down VM
+D/dalvikvm( 2612): GC_CONCURRENT freed 99K, 78% free 451K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2624): 
+D/AndroidRuntime( 2624): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2624): CheckJNI is ON
+D/dalvikvm( 2624): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2624): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2624): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2624): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2624): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2624): Shutting down VM
+I/AndroidRuntime( 2624): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2624): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2624
+D/AndroidRuntime( 2640): 
+D/AndroidRuntime( 2640): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2640): CheckJNI is ON
+D/dalvikvm( 2640): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2640): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2640): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2640): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2640): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2640): Shutting down VM
+D/dalvikvm( 2640): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2640
+I/Process ( 1975): Sending signal. PID: 1975 SIG: 9
+W/AudioService( 1366): RemoteControl: display died
+W/GpsLocationProvider( 1366): Unneeded remove listener for uid 1000
+D/dalvikvm( 2654): Not late-enabling CheckJNI (already on)
+E/Trace   ( 2654): error opening trace file: Permission denied (13)
+D/dalvikvm( 2654): WAIT_FOR_CONCURRENT_GC blocked 0ms
+I/ActivityThread( 2654): Pub com.stradaos.launcher.debug.apk: com.stradaos.launcher.ApkProvider
+I/ActivityManager( 1366): Process com.stradaos.launcher.debug (pid 1975) has died.
+I/LocationManagerService( 1366): remove gps (pid 1366), disabled
+I/ActivityManager( 1366): Start proc com.stradaos.launcher.debug for activity com.stradaos.launcher.debug/com.stradaos.launcher.Main: pid=2654 uid=10044 gids={3003, 1028, 1015, 3002, 3001}
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.backupRestore
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x000c
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.backupSave
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x000e
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.btExport
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x000e
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.chooseMapToDownload
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x0018
+D/dalvikvm( 2654): GC_CONCURRENT freed 300K, 7% free 6098K/6535K, paused 10ms+11ms, total 22ms
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.gpsState
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x0008
+I/dalvikvm( 2654): Could not find method android.view.Window.getInsetsController, referenced from method com.stradaos.launcher.Main.immersive
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 862: Landroid/view/Window;.getInsetsController ()Landroid/view/WindowInsetsController;
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x009a
+I/dalvikvm( 2654): Could not find method android.view.Window.setStatusBarColor, referenced from method com.stradaos.launcher.Main.immersive
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 872: Landroid/view/Window;.setStatusBarColor (I)V
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x0069
+I/dalvikvm( 2654): Could not find method android.view.Window.setStatusBarContrastEnforced, referenced from method com.stradaos.launcher.Main.immersive
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 873: Landroid/view/Window;.setStatusBarContrastEnforced (Z)V
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x007d
+W/dalvikvm( 2654): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 2654): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+E/dalvikvm( 2654): Could not find class 'com.stradaos.launcher.MediaListener', referenced from method com.stradaos.launcher.Main.notifAccessAdb
+W/dalvikvm( 2654): VFY: unable to resolve const-class 1409 (Lcom/stradaos/launcher/MediaListener;) in Lcom/stradaos/launcher/Main;
+D/dalvikvm( 2654): VFY: replacing opcode 0x1c at 0x0013
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.pickMapFile
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x0008
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/dalvikvm( 2654): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 2654): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 2654): VFY: unable to resolve static field 3556 (connected) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 2654): VFY: replacing opcode 0x63 at 0x0129
+W/dalvikvm( 2654): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 2654): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 2654): VFY: unable to resolve static field 3556 (connected) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 2654): VFY: replacing opcode 0x63 at 0x028a
+I/dalvikvm( 2654): Could not find method android.telephony.TelephonyManager.getSignalStrength, referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 702: Landroid/telephony/TelephonyManager;.getSignalStrength ()Landroid/telephony/SignalStrength;
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x0030
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x0046
+E/dalvikvm( 2654): Could not find class 'android.telephony.CellInfoLte', referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 2654): VFY: unable to resolve instanceof 207 (Landroid/telephony/CellInfoLte;) in Lcom/stradaos/launcher/Main;
+D/dalvikvm( 2654): VFY: replacing opcode 0x20 at 0x0069
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x00ad
+I/dalvikvm( 2654): Could not find method android.telephony.TelephonyManager.getDataNetworkType, referenced from method com.stradaos.launcher.Main.updateCellStatus
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 700: Landroid/telephony/TelephonyManager;.getDataNetworkType ()I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x00b9
+I/dalvikvm( 2654): Could not find method android.widget.FrameLayout.setElevation, referenced from method com.stradaos.launcher.Main.videoMode
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 948: Landroid/widget/FrameLayout;.setElevation (F)V
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x012b
+W/dalvikvm( 2654): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 2654): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 2654): VFY: unable to resolve static field 3555 (blitzerListener) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 2654): VFY: replacing opcode 0x69 at 0x0237
+W/dalvikvm( 2654): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 2654): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 2654): VFY: unable to resolve static field 3555 (blitzerListener) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 2654): VFY: replacing opcode 0x69 at 0x0088
+I/dalvikvm( 2654): Could not find method com.stradaos.launcher.Main.checkSelfPermission, referenced from method com.stradaos.launcher.Main.onResume
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 5151: Lcom/stradaos/launcher/Main;.checkSelfPermission (Ljava/lang/String;)I
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x0061
+W/dalvikvm( 2654): Unable to resolve superclass of Lcom/stradaos/launcher/MediaListener; (200)
+W/dalvikvm( 2654): Link of class 'Lcom/stradaos/launcher/MediaListener;' failed
+W/dalvikvm( 2654): VFY: unable to resolve static field 3556 (connected) in Lcom/stradaos/launcher/MediaListener;
+D/dalvikvm( 2654): VFY: replacing opcode 0x63 at 0x0064
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 2654): GC_CONCURRENT freed 309K, 7% free 6324K/6727K, paused 0ms+1ms, total 4ms
+D/dalvikvm( 2654): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 2654): GC_CONCURRENT freed 147K, 5% free 6621K/6919K, paused 0ms+1ms, total 2ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 2654): GC_CONCURRENT freed 166K, 4% free 6907K/7175K, paused 0ms+10ms, total 13ms
+W/GpsLocationProvider( 1366): Duplicate add listener for uid 10044
+I/dalvikvm( 2654): Could not find method android.os.StatFs.getAvailableBytes, referenced from method com.stradaos.launcher.MapDownload.free
+W/dalvikvm( 2654): VFY: unable to resolve virtual method 660: Landroid/os/StatFs;.getAvailableBytes ()J
+D/dalvikvm( 2654): VFY: replacing opcode 0x6e at 0x000f
+I/LocationManagerService( 1366): request gps (pid 2654) 2000 2000
+W/ActivityManager( 1366): Unable to start service Intent { act=com.szchoiceway.eventcenter.EventService pkg=com.szchoiceway.eventcenter }: not found
+I/dalvikvm( 2654): DexOpt: access denied from Lcom/stradaos/launcher/NotifArt; to field Landroid/app/Notification;.extras
+W/dalvikvm( 2654): VFY: unable to resolve instance field 11
+D/dalvikvm( 2654): VFY: replacing opcode 0x54 at 0x0007
+D/AndroidRuntime( 2654): Shutting down VM
+W/dalvikvm( 2654): threadid=1: thread exiting with uncaught exception (group=0x96628228)
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/AndroidRuntime( 2654): FATAL EXCEPTION: main
+E/AndroidRuntime( 2654): java.lang.NoClassDefFoundError: com.stradaos.launcher.MediaListener
+E/AndroidRuntime( 2654): 	at com.stradaos.launcher.Main.onCreate(Main.java:321)
+E/AndroidRuntime( 2654): 	at android.app.Activity.performCreate(Activity.java:5008)
+E/AndroidRuntime( 2654): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1079)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2023)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2084)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread.access$600(ActivityThread.java:130)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1195)
+E/AndroidRuntime( 2654): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime( 2654): 	at android.os.Looper.loop(Looper.java:137)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread.main(ActivityThread.java:4745)
+E/AndroidRuntime( 2654): 	at java.lang.reflect.Method.invokeNative(Native Method)
+E/AndroidRuntime( 2654): 	at java.lang.reflect.Method.invoke(Method.java:511)
+E/AndroidRuntime( 2654): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:786)
+E/AndroidRuntime( 2654): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:553)
+E/AndroidRuntime( 2654): 	at dalvik.system.NativeStart.main(Native Method)
+W/ActivityManager( 1366):   Force finishing activity com.stradaos.launcher.debug/com.stradaos.launcher.Main
+W/WindowManager( 1366): Failure taking screenshot for (302x176) to layer 21010
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 180224
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/AndroidRuntime( 2672): 
+D/AndroidRuntime( 2672): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2672): CheckJNI is ON
+D/dalvikvm( 2672): Trying to load lib libjavacore.so 0x0
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 2672): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2672): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2672): Added shared lib libnativehelper.so 0x0
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/AndroidRuntime( 2672): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2672): Shutting down VM
+D/dalvikvm( 2672): GC_CONCURRENT freed 96K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/AndroidRuntime( 2672): NOTE: attach of thread 'Binder_1' failed
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2672
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 2457600
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/SurfaceTexture( 1137): [Starting com.stradaos.launcher.debug] updateTexImage: clearing GL error: 0x502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/ActivityManager( 1366): Activity pause timeout for ActivityRecord{96e8a5f0 com.stradaos.launcher.debug/com.stradaos.launcher.Main}
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 180224
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 180224
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 2682): 
+D/AndroidRuntime( 2682): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2682): CheckJNI is ON
+D/dalvikvm( 2682): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2682): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2682): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2682): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2682): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2682): Shutting down VM
+I/AndroidRuntime( 2682): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2682): GC_CONCURRENT freed 94K, 79% free 444K/2048K, paused 0ms+0ms, total 0ms
+I/WindowManager( 1366): Using new display size: 1024x600
+D/AndroidRuntime( 2694): 
+D/AndroidRuntime( 2694): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2694): CheckJNI is ON
+D/dalvikvm( 2694): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2694): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2694): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2694): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2694): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2694): Shutting down VM
+I/AndroidRuntime( 2694): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2694): GC_CONCURRENT freed 99K, 78% free 451K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2706): 
+D/AndroidRuntime( 2706): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2706): CheckJNI is ON
+D/dalvikvm( 2706): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2706): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2706): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2706): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2706): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2706): Shutting down VM
+D/dalvikvm( 2706): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2706
+W/ActivityManager( 1366): Activity idle timeout for ActivityRecord{96e8a5f0 com.stradaos.launcher.debug/com.stradaos.launcher.Main}
+W/ActivityManager( 1366): Launch timeout has expired, giving up wake lock!
+W/ActivityManager( 1366): Activity idle timeout for ActivityRecord{97367938 com.stradaos.launcher.debug/com.stradaos.launcher.Main}
+D/AndroidRuntime( 2718): 
+D/AndroidRuntime( 2718): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2718): CheckJNI is ON
+D/dalvikvm( 2718): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2718): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2718): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2718): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2718): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2718): Shutting down VM
+D/dalvikvm( 2718): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/AndroidRuntime( 2718): NOTE: attach of thread 'Binder_3' failed
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2718
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/ActivityManager( 1366): Activity destroy timeout for ActivityRecord{96e8a5f0 com.stradaos.launcher.debug/com.stradaos.launcher.Main}
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 2734): 
+D/AndroidRuntime( 2734): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2734): CheckJNI is ON
+D/dalvikvm( 2734): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2734): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2734): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2734): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2734): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2734): Shutting down VM
+D/dalvikvm( 2734): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2734
+D/AndroidRuntime( 2750): 
+D/AndroidRuntime( 2750): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2750): CheckJNI is ON
+D/dalvikvm( 2750): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2750): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2750): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2750): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2750): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2750): Shutting down VM
+D/dalvikvm( 2750): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2750
+D/AndroidRuntime( 2766): 
+D/AndroidRuntime( 2766): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2766): CheckJNI is ON
+D/dalvikvm( 2766): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2766): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2766): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2766): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2766): Calling main entry com.android.commands.input.Input
+I/Input   ( 2766): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=369784, downTime=369784, deviceId=-1, source=0x101 }
+I/Input   ( 2766): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=369784, downTime=369784, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2766): Shutting down VM
+I/AndroidRuntime( 2766): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2766): GC_CONCURRENT freed 98K, 79% free 440K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2778): 
+D/AndroidRuntime( 2778): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2778): CheckJNI is ON
+D/dalvikvm( 2778): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2778): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2778): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2778): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2778): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2778): Shutting down VM
+I/AndroidRuntime( 2778): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2778): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2778
+D/dalvikvm( 1499): GC_CONCURRENT freed 396K, 8% free 6561K/7111K, paused 1ms+0ms, total 2ms
+D/AndroidRuntime( 2794): 
+D/AndroidRuntime( 2794): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2794): CheckJNI is ON
+D/dalvikvm( 2794): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2794): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2794): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2794): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2794): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2794): Shutting down VM
+I/AndroidRuntime( 2794): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2794): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2794
+D/AndroidRuntime( 2810): 
+D/AndroidRuntime( 2810): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2810): CheckJNI is ON
+D/dalvikvm( 2810): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2810): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2810): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2810): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2810): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2810): Shutting down VM
+I/AndroidRuntime( 2810): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2810): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2810
+D/AndroidRuntime( 2826): 
+D/AndroidRuntime( 2826): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2826): CheckJNI is ON
+D/dalvikvm( 2826): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2826): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2826): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2826): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2826): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2826): Shutting down VM
+I/AndroidRuntime( 2826): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2826): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2826
+D/AndroidRuntime( 2838): 
+D/AndroidRuntime( 2838): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2838): CheckJNI is ON
+D/dalvikvm( 2838): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2838): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2838): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2838): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2838): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2838): Shutting down VM
+I/AndroidRuntime( 2838): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2838): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2838
+D/AndroidRuntime( 2854): 
+D/AndroidRuntime( 2854): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2854): CheckJNI is ON
+D/dalvikvm( 2854): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2854): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2854): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2854): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2854): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2854): Shutting down VM
+D/dalvikvm( 2854): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2854
+W/BroadcastQueue( 1366): Timeout of broadcast BroadcastRecord{96e73dd0 android.intent.action.TIME_TICK} - receiver=android.os.BinderProxy@971c2f00, started 60000ms ago
+W/BroadcastQueue( 1366): Receiver during timeout: BroadcastFilter{972015c8 ReceiverList{9723ad80 2654 com.stradaos.launcher.debug/10044 remote:971c2f00}}
+I/ActivityManager( 1366): Crashing app skipping ANR: ProcessRecord{96e97dc8 2654:com.stradaos.launcher.debug/u0a44} Broadcast of Intent { act=android.intent.action.TIME_TICK flg=0x40000014 (has extras) }
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 2870): 
+D/AndroidRuntime( 2870): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2870): CheckJNI is ON
+D/dalvikvm( 2870): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2870): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2870): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2870): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2870): Calling main entry com.android.commands.am.Am
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2870
+D/AndroidRuntime( 2870): Shutting down VM
+D/dalvikvm( 2870): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2886): 
+D/AndroidRuntime( 2886): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2886): CheckJNI is ON
+D/dalvikvm( 2886): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2886): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2886): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2886): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2886): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2886): Shutting down VM
+I/AndroidRuntime( 2886): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2886): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 1ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2886
+D/AndroidRuntime( 2902): 
+D/AndroidRuntime( 2902): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2902): CheckJNI is ON
+D/dalvikvm( 2902): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2902): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2902): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2902): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2902): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2902): Shutting down VM
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2902
+I/AndroidRuntime( 2902): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2902): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2914): 
+D/AndroidRuntime( 2914): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2914): CheckJNI is ON
+D/dalvikvm( 2914): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2914): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2914): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2914): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2914): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2914): Shutting down VM
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2914
+D/dalvikvm( 1366): GC_CONCURRENT freed 402K, 49% free 8409K/16327K, paused 0ms+1ms, total 4ms
+I/AndroidRuntime( 2914): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 2914): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2930): 
+D/AndroidRuntime( 2930): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2930): CheckJNI is ON
+D/dalvikvm( 2930): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2930): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2930): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2930): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2930): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2930): Shutting down VM
+I/AndroidRuntime( 2930): NOTE: attach of thread 'Binder_3' failed
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2930
+D/dalvikvm( 2930): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2942): 
+D/AndroidRuntime( 2942): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2942): CheckJNI is ON
+D/dalvikvm( 2942): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2942): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2942): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2942): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2942): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2942): Shutting down VM
+D/dalvikvm( 2942): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/AndroidRuntime( 2942): NOTE: attach of thread 'Binder_3' failed
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2942
+D/AndroidRuntime( 2958): 
+D/AndroidRuntime( 2958): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2958): CheckJNI is ON
+D/dalvikvm( 2958): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2958): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2958): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2958): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2958): Calling main entry com.android.commands.input.Input
+I/Input   ( 2958): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=463441, downTime=463441, deviceId=-1, source=0x101 }
+I/Input   ( 2958): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=463441, downTime=463441, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2958): Shutting down VM
+D/dalvikvm( 2958): GC_CONCURRENT freed 98K, 79% free 440K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2970): 
+D/AndroidRuntime( 2970): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2970): CheckJNI is ON
+D/dalvikvm( 2970): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2970): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2970): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2970): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2970): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2970): Shutting down VM
+D/dalvikvm( 2970): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 1ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2970
+W/BroadcastQueue( 1366): Timeout of broadcast BroadcastRecord{96f57158 android.intent.action.TIME_TICK} - receiver=android.os.BinderProxy@971c2f00, started 60000ms ago
+W/BroadcastQueue( 1366): Receiver during timeout: BroadcastFilter{972015c8 ReceiverList{9723ad80 2654 com.stradaos.launcher.debug/10044 remote:971c2f00}}
+I/ActivityManager( 1366): Crashing app skipping ANR: ProcessRecord{96e97dc8 2654:com.stradaos.launcher.debug/u0a44} Broadcast of Intent { act=android.intent.action.TIME_TICK flg=0x40000014 (has extras) }
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 2986): 
+D/AndroidRuntime( 2986): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2986): CheckJNI is ON
+D/dalvikvm( 2986): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2986): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2986): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2986): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 2986): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2986): Shutting down VM
+D/dalvikvm( 2986): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 2986
+D/AndroidRuntime( 3002): 
+D/AndroidRuntime( 3002): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3002): CheckJNI is ON
+D/dalvikvm( 3002): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3002): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3002): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3002): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3002): Calling main entry com.android.commands.input.Input
+I/Input   ( 3002): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=484261, downTime=484261, deviceId=-1, source=0x101 }
+I/Input   ( 3002): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=484261, downTime=484261, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 3002): Shutting down VM
+D/dalvikvm( 3002): GC_CONCURRENT freed 98K, 79% free 440K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 3014): 
+D/AndroidRuntime( 3014): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3014): CheckJNI is ON
+D/dalvikvm( 3014): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3014): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3014): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3014): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3014): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3014): Shutting down VM
+D/dalvikvm( 3014): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3014
+D/AndroidRuntime( 3030): 
+D/AndroidRuntime( 3030): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3030): CheckJNI is ON
+D/dalvikvm( 3030): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3030): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3030): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3030): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3030): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3030): Shutting down VM
+I/AndroidRuntime( 3030): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 3030): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3030
+D/AndroidRuntime( 3042): 
+D/AndroidRuntime( 3042): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3042): CheckJNI is ON
+D/dalvikvm( 3042): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3042): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3042): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3042): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3042): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3042): Shutting down VM
+D/dalvikvm( 3042): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/AndroidRuntime( 3042): NOTE: attach of thread 'Binder_3' failed
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3042
+D/AndroidRuntime( 3058): 
+D/AndroidRuntime( 3058): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3058): CheckJNI is ON
+D/dalvikvm( 3058): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3058): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3058): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3058): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3058): Calling main entry com.android.commands.input.Input
+I/Input   ( 3058): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=509310, downTime=509310, deviceId=-1, source=0x101 }
+I/Input   ( 3058): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=509310, downTime=509310, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 3058): Shutting down VM
+D/dalvikvm( 3058): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 3070): 
+D/AndroidRuntime( 3070): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3070): CheckJNI is ON
+D/dalvikvm( 3070): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3070): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3070): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3070): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3070): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3070): Shutting down VM
+D/dalvikvm( 3070): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 1ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3070
+D/AndroidRuntime( 3086): 
+D/AndroidRuntime( 3086): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3086): CheckJNI is ON
+D/dalvikvm( 3086): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3086): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3086): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3086): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3086): Calling main entry com.android.commands.input.Input
+I/Input   ( 3086): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=517834, downTime=517834, deviceId=-1, source=0x101 }
+I/Input   ( 3086): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=517834, downTime=517834, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 3086): Shutting down VM
+D/dalvikvm( 3086): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 3098): 
+D/AndroidRuntime( 3098): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3098): CheckJNI is ON
+D/dalvikvm( 3098): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3098): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3098): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3098): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3098): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3098): Shutting down VM
+D/dalvikvm( 3098): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3098
+D/AndroidRuntime( 3114): 
+D/AndroidRuntime( 3114): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3114): CheckJNI is ON
+D/dalvikvm( 3114): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3114): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3114): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3114): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3114): Calling main entry com.android.commands.input.Input
+I/Input   ( 3114): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=526359, downTime=526359, deviceId=-1, source=0x101 }
+I/Input   ( 3114): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=526359, downTime=526359, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 3114): Shutting down VM
+D/dalvikvm( 3114): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 3126): 
+D/AndroidRuntime( 3126): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3126): CheckJNI is ON
+D/dalvikvm( 3126): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3126): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3126): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3126): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3126): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3126): Shutting down VM
+I/AndroidRuntime( 3126): NOTE: attach of thread 'Binder_3' failed
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3126
+D/dalvikvm( 3126): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+W/BroadcastQueue( 1366): Timeout of broadcast BroadcastRecord{972a90f0 android.intent.action.TIME_TICK} - receiver=android.os.BinderProxy@971c2f00, started 60000ms ago
+W/BroadcastQueue( 1366): Receiver during timeout: BroadcastFilter{972015c8 ReceiverList{9723ad80 2654 com.stradaos.launcher.debug/10044 remote:971c2f00}}
+I/ActivityManager( 1366): Crashing app skipping ANR: ProcessRecord{96e97dc8 2654:com.stradaos.launcher.debug/u0a44} Broadcast of Intent { act=android.intent.action.TIME_TICK flg=0x40000014 (has extras) }
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 3138): 
+D/AndroidRuntime( 3138): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3138): CheckJNI is ON
+D/dalvikvm( 3138): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3138): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3138): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3138): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3138): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3138): Shutting down VM
+D/dalvikvm( 3138): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/AndroidRuntime( 3138): NOTE: attach of thread 'Binder_3' failed
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3138
+D/AndroidRuntime( 3154): 
+D/AndroidRuntime( 3154): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3154): CheckJNI is ON
+D/dalvikvm( 3154): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3154): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3154): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3154): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3154): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3154): Shutting down VM
+I/AndroidRuntime( 3154): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 3154): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3154
+D/AndroidRuntime( 3170): 
+D/AndroidRuntime( 3170): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3170): CheckJNI is ON
+D/dalvikvm( 3170): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3170): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3170): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3170): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3170): Calling main entry com.android.commands.input.Input
+I/Input   ( 3170): InjectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=550410, downTime=550410, deviceId=-1, source=0x101 }
+I/Input   ( 3170): InjectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=550410, downTime=550410, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 3170): Shutting down VM
+D/dalvikvm( 3170): GC_CONCURRENT freed 98K, 79% free 439K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 3182): 
+D/AndroidRuntime( 3182): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3182): CheckJNI is ON
+D/dalvikvm( 3182): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3182): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3182): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3182): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3182): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3182): Shutting down VM
+I/AndroidRuntime( 3182): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 3182): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3182
+D/AndroidRuntime( 3194): 
+D/AndroidRuntime( 3194): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3194): CheckJNI is ON
+D/dalvikvm( 3194): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3194): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3194): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3194): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3194): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3194): Shutting down VM
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3194
+I/AndroidRuntime( 3194): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 3194): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 3210): 
+D/AndroidRuntime( 3210): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3210): CheckJNI is ON
+D/dalvikvm( 3210): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3210): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3210): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3210): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3210): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3210): Shutting down VM
+I/AndroidRuntime( 3210): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 3210): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3210
+D/AndroidRuntime( 3226): 
+D/AndroidRuntime( 3226): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3226): CheckJNI is ON
+D/dalvikvm( 3226): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3226): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3226): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3226): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3226): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3226): Shutting down VM
+I/AndroidRuntime( 3226): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 3226): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3226
+D/AndroidRuntime( 3238): 
+D/AndroidRuntime( 3238): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3238): CheckJNI is ON
+D/dalvikvm( 3238): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3238): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3238): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3238): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3238): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3238): Shutting down VM
+I/AndroidRuntime( 3238): NOTE: attach of thread 'Binder_3' failed
+D/dalvikvm( 3238): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 0ms
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3238
+W/BroadcastQueue( 1366): Timeout of broadcast BroadcastRecord{971b1070 android.intent.action.TIME_TICK} - receiver=android.os.BinderProxy@971c2f00, started 60000ms ago
+W/BroadcastQueue( 1366): Receiver during timeout: BroadcastFilter{972015c8 ReceiverList{9723ad80 2654 com.stradaos.launcher.debug/10044 remote:971c2f00}}
+I/ActivityManager( 1366): Crashing app skipping ANR: ProcessRecord{96e97dc8 2654:com.stradaos.launcher.debug/u0a44} Broadcast of Intent { act=android.intent.action.TIME_TICK flg=0x40000014 (has extras) }
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+D/AndroidRuntime( 3254): 
+D/AndroidRuntime( 3254): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 3254): CheckJNI is ON
+D/dalvikvm( 3254): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 3254): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 3254): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 3254): Added shared lib libnativehelper.so 0x0
+D/AndroidRuntime( 3254): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 3254): Shutting down VM
+I/ActivityManager( 1366): START {flg=0x10000000 cmp=com.stradaos.launcher.debug/com.stradaos.launcher.Main (has extras) u=0} from pid 3254
+D/dalvikvm( 3254): GC_CONCURRENT freed 97K, 77% free 476K/2048K, paused 0ms+0ms, total 1ms

@@ -1,0 +1,66 @@
+2027-01-01 18:30:39 · v2.51.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+CIERRE INESPERADO en el hilo «main»
+java.lang.NoClassDefFoundError: com.stradaos.launcher.MediaListener
+	at com.stradaos.launcher.Main.onCreate(Main.java:321)
+	at android.app.Activity.performCreate(Activity.java:5008)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1079)
+	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2023)
+	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2084)
+	at android.app.ActivityThread.access$600(ActivityThread.java:130)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1195)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:137)
+	at android.app.ActivityThread.main(ActivityThread.java:4745)
+	at java.lang.reflect.Method.invokeNative(Native Method)
+	at java.lang.reflect.Method.invoke(Method.java:511)
+	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:786)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:553)
+	at dalvik.system.NativeStart.main(Native Method)
+
+
+2027-01-01 18:30:39 · v2.51.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+Prueba de temas: javax.net.ssl.SSLHandshakeException: javax.net.ssl.SSLProtocolException: SSL handshake aborted: ssl=0xb8b718a0: Failure in SSL library, usually a protocol error
+error:14077102:SSL routines:SSL23_GET_SERVER_HELLO:unsupported protocol (external/openssl/ssl/s23_clnt.c:714 0x88175925:0x00000000)
+
+2027-01-01 18:30:47 · v2.51.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+BLOQUEO: la pantalla de StradaOS no responde hace 8 s. Estaba en:
+    at android.os.BinderProxy.transact(Native Method)
+    at android.app.ActivityManagerProxy.handleApplicationCrash(ActivityManagerNative.java:3118)
+    at com.android.internal.os.RuntimeInit$UncaughtHandler.uncaughtException(RuntimeInit.java:76)
+    at com.stradaos.launcher.Guard$1.uncaughtException(Guard.java:44)
+    at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:693)
+    at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:690)
+    at dalvik.system.NativeStart.main(Native Method)
+
+
+2027-01-01 18:35:39 · v2.51.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+CIERRE INESPERADO en el hilo «main»
+java.lang.NoClassDefFoundError: com.stradaos.launcher.MediaListener
+	at com.stradaos.launcher.Main.onCreate(Main.java:321)
+	at android.app.Activity.performCreate(Activity.java:5008)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1079)
+	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2023)
+	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2084)
+	at android.app.ActivityThread.access$600(ActivityThread.java:130)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1195)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:137)
+	at android.app.ActivityThread.main(ActivityThread.java:4745)
+	at java.lang.reflect.Method.invokeNative(Native Method)
+	at java.lang.reflect.Method.invoke(Method.java:511)
+	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:786)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:553)
+	at dalvik.system.NativeStart.main(Native Method)
+
+
+2027-01-01 18:35:49 · v2.51.0-prueba · Android 4.1.2 (API 16) · unknown Android SDK built for x86
+BLOQUEO: la pantalla de StradaOS no responde hace 10 s. Estaba en:
+    at android.os.BinderProxy.transact(Native Method)
+    at android.app.ActivityManagerProxy.handleApplicationCrash(ActivityManagerNative.java:3118)
+    at com.android.internal.os.RuntimeInit$UncaughtHandler.uncaughtException(RuntimeInit.java:76)
+    at com.stradaos.launcher.Guard$1.uncaughtException(Guard.java:44)
+    at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:693)
+    at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:690)
+    at dalvik.system.NativeStart.main(Native Method)
+
+

@@ -1,0 +1,63 @@
+E/AndroidRuntime( 1975): FATAL EXCEPTION: main
+E/AndroidRuntime( 1975): java.lang.NoClassDefFoundError: com.stradaos.launcher.MediaListener
+E/AndroidRuntime( 1975): 	at com.stradaos.launcher.Main.onCreate(Main.java:321)
+E/AndroidRuntime( 1975): 	at android.app.Activity.performCreate(Activity.java:5008)
+E/AndroidRuntime( 1975): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1079)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2023)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2084)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread.access$600(ActivityThread.java:130)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1195)
+E/AndroidRuntime( 1975): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime( 1975): 	at android.os.Looper.loop(Looper.java:137)
+E/AndroidRuntime( 1975): 	at android.app.ActivityThread.main(ActivityThread.java:4745)
+E/AndroidRuntime( 1975): 	at java.lang.reflect.Method.invokeNative(Native Method)
+E/AndroidRuntime( 1975): 	at java.lang.reflect.Method.invoke(Method.java:511)
+E/AndroidRuntime( 1975): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:786)
+E/AndroidRuntime( 1975): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:553)
+E/AndroidRuntime( 1975): 	at dalvik.system.NativeStart.main(Native Method)
+W/ActivityManager( 1366):   Force finishing activity com.stradaos.launcher.debug/com.stradaos.launcher.Main
+W/WindowManager( 1366): Failure taking screenshot for (302x176) to layer 22010
+D/dalvikvm( 1366): GREF has increased to 501
+D/dalvikvm( 1975): GC_CONCURRENT freed 460K, 7% free 8453K/9031K, paused 10ms+1ms, total 12ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/dalvikvm( 1975): GC_CONCURRENT freed 448K, 7% free 8784K/9351K, paused 1ms+0ms, total 6ms
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 180224
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/        ( 1366): HostConnection::get() New Host Connection established 0xb8e83d88, tid 1380
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1137): [StatusBar] updateTexImage: clearing GL error: 0x502
+E/SurfaceFlinger( 1137): GL error 0x0502
+--
+E/AndroidRuntime( 2654): FATAL EXCEPTION: main
+E/AndroidRuntime( 2654): java.lang.NoClassDefFoundError: com.stradaos.launcher.MediaListener
+E/AndroidRuntime( 2654): 	at com.stradaos.launcher.Main.onCreate(Main.java:321)
+E/AndroidRuntime( 2654): 	at android.app.Activity.performCreate(Activity.java:5008)
+E/AndroidRuntime( 2654): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1079)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2023)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2084)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread.access$600(ActivityThread.java:130)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1195)
+E/AndroidRuntime( 2654): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime( 2654): 	at android.os.Looper.loop(Looper.java:137)
+E/AndroidRuntime( 2654): 	at android.app.ActivityThread.main(ActivityThread.java:4745)
+E/AndroidRuntime( 2654): 	at java.lang.reflect.Method.invokeNative(Native Method)
+E/AndroidRuntime( 2654): 	at java.lang.reflect.Method.invoke(Method.java:511)
+E/AndroidRuntime( 2654): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:786)
+E/AndroidRuntime( 2654): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:553)
+E/AndroidRuntime( 2654): 	at dalvik.system.NativeStart.main(Native Method)
+W/ActivityManager( 1366):   Force finishing activity com.stradaos.launcher.debug/com.stradaos.launcher.Main
+W/WindowManager( 1366): Failure taking screenshot for (302x176) to layer 21010
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/gralloc_ranchu( 1137): gralloc_alloc: Creating ashmem region of size 180224
+E/SurfaceFlinger( 1137): GL error 0x0502
+W/SurfaceTexture( 1137): [] updateTexImage: clearing GL error: 0x502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+E/SurfaceFlinger( 1137): GL error 0x0502
+D/AndroidRuntime( 2672): 
+D/AndroidRuntime( 2672): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
