@@ -170,14 +170,14 @@ public class Main extends Activity {
     private Nav.LaneStripView navLaneView;
     private TextView navDistTv, navStepTv, navEtaTv, speedSignTv, camBadgeTv, topNavDistTv;
 
-    private LinearLayout speedBlitzerPill;
-    private View blitzerStatusDot;
+    private ImageView blitzerSvcIconIv;
+    private View blitzerFallbackDot;
     private TextView pillSpeedTv, pillBlitzerTv, pillLimitSignTv;
     private ImageView pillLimitIconIv;
     private View pillBarBg, pillBarFg;
     private boolean blitzerSvcActive, blitzerWarnActive;
     private String blitzerWarnText = "", blitzerLimit = "";
-    private Bitmap blitzerIconBmp;
+    private Bitmap blitzerIconBmp, blitzerSvcIconBmp;
     private int blitzerProg = -1, blitzerMax = -1;
     
     private final List<Nav.Place> pendingStops = new ArrayList<Nav.Place>();
@@ -320,7 +320,7 @@ public class Main extends Activity {
 
         MediaListener.blitzerListener = new MediaListener.BlitzerListener() {
             public void onBlitzerState(final boolean svc, final boolean alert, final String title, final String text,
-                                       final String limit, final Bitmap icon, final int prog, final int max) {
+                                       final String limit, final Bitmap icon, final Bitmap svcIcon, final int prog, final int max) {
                 h.post(new Runnable() {
                     public void run() {
                         blitzerSvcActive = svc;
@@ -328,6 +328,7 @@ public class Main extends Activity {
                         blitzerWarnText = title.isEmpty() ? text : (text.isEmpty() ? title : title + " · " + text);
                         blitzerLimit = limit;
                         blitzerIconBmp = icon;
+                        blitzerSvcIconBmp = svcIcon;
                         blitzerProg = prog;
                         blitzerMax = max;
                         updateSpeedBlitzerPill();
@@ -3659,24 +3660,27 @@ public class Main extends Activity {
                 weatherBox.setBackground(round((CARD & 0x00FFFFFF) | 0xE0000000, 14));
                 weatherBox.setPadding((int) (12 * s), (int) (7 * s), (int) (12 * s), (int) (7 * s));
 
-                // Linke Seite: Aktuelles Wetter + Ortsname darunter (verbreitert für längere Ortsnamen)
+                // Linke Seite: Aktuelles Wetter + Ortsname zentriert darunter
                 LinearLayout curCol = new LinearLayout(this);
                 curCol.setOrientation(LinearLayout.VERTICAL);
-                curCol.setMinimumWidth((int) (125 * s));
+                curCol.setGravity(Gravity.CENTER_HORIZONTAL);
+                curCol.setMinimumWidth((int) (95 * s));
                 LinearLayout curRow = new LinearLayout(this);
-                curRow.setGravity(Gravity.CENTER_VERTICAL);
+                curRow.setGravity(Gravity.CENTER);
                 weatherIc = icon("cloud", 20);
                 curRow.addView(weatherIc, new LinearLayout.LayoutParams((int) (20 * s), (int) (20 * s)));
                 weatherTv = tv("", 15, TEXT, true);
                 weatherTv.setPadding((int) (6 * s), 0, 0, 0);
                 curRow.addView(weatherTv);
-                curCol.addView(curRow);
+                curCol.addView(curRow, new LinearLayout.LayoutParams(-2, -2));
 
                 weatherCityTv = tv("", 11, MUTED, false);
+                weatherCityTv.setGravity(Gravity.CENTER_HORIZONTAL);
                 weatherCityTv.setPadding(0, (int) (3 * s), 0, 0);
-                weatherCityTv.setMaxWidth((int) (165 * s));
-                curCol.addView(weatherCityTv);
+                weatherCityTv.setMaxWidth((int) (135 * s));
+                curCol.addView(weatherCityTv, new LinearLayout.LayoutParams(-2, -2));
                 weatherBox.addView(curCol);
+
 
                 // Trennlinie + Vorschau für die nächsten 2 Tage
                 View sep = new View(this);
@@ -3783,11 +3787,18 @@ public class Main extends Activity {
         LinearLayout topLine = new LinearLayout(this);
         topLine.setGravity(Gravity.CENTER_VERTICAL);
 
-        blitzerStatusDot = new View(this);
-        blitzerStatusDot.setBackground(round(MUTED, 5));
+        blitzerSvcIconIv = new ImageView(this);
+        blitzerSvcIconIv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams svcIcLp = new LinearLayout.LayoutParams(Math.round(24 * s), Math.round(24 * s));
+        svcIcLp.rightMargin = Math.round(8 * s);
+        blitzerSvcIconIv.setVisibility(View.GONE);
+        topLine.addView(blitzerSvcIconIv, svcIcLp);
+
+        blitzerFallbackDot = new View(this);
+        blitzerFallbackDot.setBackground(round(MUTED, 5));
         LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(Math.round(10 * s), Math.round(10 * s));
         dotLp.rightMargin = Math.round(8 * s);
-        topLine.addView(blitzerStatusDot, dotLp);
+        topLine.addView(blitzerFallbackDot, dotLp);
 
         pillSpeedTv = tv("-- km/h", 22, TEXT, true);
         topLine.addView(pillSpeedTv);
@@ -3830,8 +3841,9 @@ public class Main extends Activity {
         speedBlitzerPill.addView(barWrap, barLp);
 
         FrameLayout.LayoutParams pillLp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.RIGHT);
-        pillLp.rightMargin = Math.round(14 * s);
-        pillLp.bottomMargin = Math.round((hasPanel ? 104 : 16) * s);
+        pillLp.rightMargin = Math.round(16 * s);
+        pillLp.bottomMargin = Math.round(16 * s);
+
         card.addView(speedBlitzerPill, pillLp);
         updateSpeedBlitzerPill();
 
@@ -11778,7 +11790,15 @@ public class Main extends Activity {
         String unit = useMph() ? " mph" : " km/h";
         pillSpeedTv.setText(ok ? Math.round(kmh < 2 ? 0 : conv) + unit : "--" + unit);
 
-        blitzerStatusDot.setBackground(round(blitzerSvcActive ? 0xFF3DDC84 : MUTED, 5));
+        if (blitzerSvcActive && blitzerSvcIconBmp != null) {
+            blitzerSvcIconIv.setImageBitmap(blitzerSvcIconBmp);
+            blitzerSvcIconIv.setVisibility(View.VISIBLE);
+            blitzerFallbackDot.setVisibility(View.GONE);
+        } else {
+            blitzerSvcIconIv.setVisibility(View.GONE);
+            blitzerFallbackDot.setVisibility(View.VISIBLE);
+            blitzerFallbackDot.setBackground(round(blitzerSvcActive ? 0xFF3DDC84 : MUTED, 5));
+        }
 
         if (blitzerWarnActive) {
             GradientDrawable warnBg = round(0x80D92B2B, 22);
@@ -11971,7 +11991,7 @@ public class Main extends Activity {
             if (sdvcCurrentBoost > 0) {
                 stepChoicewayVolume(-sdvcCurrentBoost);
                 sdvcCurrentBoost = 0;
-                if (prefs != null) prefs.edit().putInt("sdvc_last_boost", 0).apply();
+                if (prefs != null) prefs.edit().putInt("sdvc_last_boost", 0).commit();
             }
             updateSdvcPill();
             return;
@@ -11994,7 +12014,7 @@ public class Main extends Activity {
             if (delta != 0) {
                 stepChoicewayVolume(delta);
                 sdvcCurrentBoost = targetBoost;
-                if (prefs != null) prefs.edit().putInt("sdvc_last_boost", sdvcCurrentBoost).apply();
+                if (prefs != null) prefs.edit().putInt("sdvc_last_boost", sdvcCurrentBoost).commit();
             }
             updateSdvcPill();
         } catch (Throwable ignored) { }
