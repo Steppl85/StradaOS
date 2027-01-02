@@ -170,6 +170,7 @@ public class Main extends Activity {
     private Nav.LaneStripView navLaneView;
     private TextView navDistTv, navStepTv, navEtaTv, speedSignTv, camBadgeTv, topNavDistTv;
 
+    private LinearLayout speedBlitzerPill;
     private ImageView blitzerSvcIconIv;
     private View blitzerFallbackDot;
     private TextView pillSpeedTv, pillBlitzerTv, pillLimitSignTv;
